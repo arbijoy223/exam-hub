@@ -3572,7 +3572,7 @@ function hideAllScreens(){
   document.querySelectorAll("[data-study-page]").forEach(function(s){ s.hidden = true; });
   document.querySelectorAll("[data-extra-page]").forEach(function(s){ s.hidden = true; });
   if($("screen-admin-study")) $("screen-admin-study").hidden = true;
-  ["screen-level","screen-admin-slider","screen-admin-mcq-add","screen-admin-materials","screen-admin-mcq-history","screen-admin-cq-history","screen-admin-exam-data","screen-live-class"].forEach(id=>{if($(id))$(id).hidden=true;});
+  ["screen-recovery","screen-admin-tasks","screen-level","screen-admin-slider","screen-admin-mcq-add","screen-admin-materials","screen-admin-mcq-history","screen-admin-cq-history","screen-admin-exam-data","screen-live-class"].forEach(id=>{if($(id))$(id).hidden=true;});
   if($("screen-profile")) $("screen-profile").hidden = true;
   if($("screen-admin")) $("screen-admin").hidden = true;
   if($("screen-messages")) $("screen-messages").hidden = true;
@@ -6984,7 +6984,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  function fix(el,cache){
   if(!el.getClientRects().length) return;
   var cs=getComputedStyle(el); if(cs.visibility==='hidden') return;
-  if((document.documentElement.hasAttribute('data-accent')&&el.closest('.topbar'))||el.closest('#homeHeroCarousel .hero-slide, #heroTopThree, #screen-subjects .level-head, #screen-level .lvl-ic, .live-ov-msg, .live-ov-top, .live-ov-mic, .live-ov-form, .theme-sw, .hx-stat b, .hx .grad, .hx-step>span, .hx-av, .hx-eyebrow, #qpBtn, .qp-grid .done, .hero-arrow, .px-ring b')) return;
+  if((document.documentElement.hasAttribute('data-accent')&&el.closest('.topbar'))||el.closest('#homeHeroCarousel .hero-slide, #heroTopThree, #screen-subjects .level-head, #screen-level .lvl-ic, .live-ov-msg, .live-ov-top, .live-ov-mic, .live-ov-form, .theme-sw, .hx-stat b, .hx .grad, .hx-step>span, .hx-av, .hx-eyebrow, #qpBtn, .qp-grid .done, .hero-arrow, .px-ring b, .hs-card, .hs-card *, .ac-ic, .admin-head, .admin-head *')) return;
   var tf=parse(cs.webkitTextFillColor); if(tf&&tf.a===0) return;
   var fg=parse(cs.color); if(!fg||fg.a===0) return;
   var list=bgOf(el,cache); if(!list||!list.length) return;
@@ -9968,6 +9968,8 @@ html:is([data-accent="green"],[data-accent="purple"],[data-accent="teal"],[data-
 
 
 
+
+
 <style id="v50-premium">
 /* =====================================================================
    v50 · premium study-platform layer
@@ -10216,6 +10218,134 @@ html:root:root body #timerBox.t-danger{--tc:#ef4444;background:rgba(239,68,68,.2
 html.submit-in-view #qpBtn{opacity:0!important;pointer-events:none!important;transform:translateY(24px)!important}
 #qpBtn{transition:opacity .25s,transform .25s var(--v50-ease)}
 
+/* =====================================================================
+   v50b · home stats, profile points, wrong answers, tasks, admin dashboard
+   ===================================================================== */
+/* ---------- home: course statistics ---------- */
+.hx-stats2{margin:0 0 26px}
+.hs-head{margin:0 0 14px}.hs-head:empty{display:none}
+.hs-head h2{margin:2px 0 0;font-size:clamp(22px,3.8vw,32px)}
+.hs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:760px){.hs-grid{grid-template-columns:1fr 1fr;gap:12px}}
+.hs-card{position:relative;overflow:hidden;isolation:isolate;padding:20px 18px 18px;border-radius:26px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 22px 40px -22px var(--a),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .4s var(--v50-ease),box-shadow .4s;transition-delay:0s}
+.hs-card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 34px 54px -24px var(--a),inset 0 1px 0 rgba(255,255,255,.45)}
+.hs-card .hs-orb{position:absolute;z-index:-1;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);animation:lvOrb 7s ease-in-out infinite}
+.hs-card:after{content:"";position:absolute;z-index:-1;left:-20px;bottom:-40px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hs-card i{display:grid;place-items:center;width:46px;height:46px;border-radius:16px;font-style:normal;font-size:24px;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(6px);animation:lvFloat 4s ease-in-out infinite}
+.hs-card:nth-child(2) i{animation-delay:.5s}.hs-card:nth-child(3) i{animation-delay:1s}.hs-card:nth-child(4) i{animation-delay:1.5s}
+.hs-card b{display:block;margin-top:14px;font-size:clamp(30px,5vw,42px);font-weight:950;line-height:1;letter-spacing:-.03em;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 4px 18px rgba(0,0,0,.25)}
+.hs-card .hs-l{display:block;margin-top:6px;font-size:13px;font-weight:800;letter-spacing:.03em;color:rgba(255,255,255,.92)!important;-webkit-text-fill-color:rgba(255,255,255,.92)!important}
+
+/* ---------- profile: points ---------- */
+.px-brks{margin:16px 0 10px;border-radius:18px;overflow:hidden;border:1px solid var(--dr-line,#e2d4b4);background:color-mix(in srgb,var(--dr-card,#fff) 70%,transparent)}
+.px-brk{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:10px 14px;font-size:13.5px;font-weight:700}
+.px-brk+.px-brk{border-top:1px solid var(--dr-line,#e2d4b4)}
+.px-brk span{color:var(--dr-ink,#1a1830)}.px-brk em{font-style:normal;font-size:12px;color:var(--dr-muted,#5a5645)}
+.px-brk b{font-size:15px;font-weight:900;min-width:54px;text-align:right}.px-brk b.pos{color:#16a34a}.px-brk b.neg{color:#ef4444}
+.px-brk.tot{background:linear-gradient(135deg,rgba(124,92,255,.14),rgba(201,162,39,.16))}.px-brk.tot span{font-weight:900}.px-brk.tot b{font-size:20px;color:var(--dr-ink,#1a1830)}
+.px-ratio-btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;margin:2px 0 8px;padding:9px 16px;border-radius:99px;font-weight:800;font-size:13.5px;color:var(--dr-ink,#1a1830);background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.35);transition:background .2s}
+.px-ratio-btn b{color:#7c3aed;font-size:15px}.px-ratio-btn i{font-style:normal;transition:transform .25s}.px-ratio-btn.open i{transform:rotate(180deg)}
+.px-ratio-btn:hover{background:rgba(124,92,255,.2)}
+.px-ratio-box{margin:0 0 12px;padding:12px 14px;border-radius:14px;font-size:13.5px;line-height:1.6;background:rgba(124,92,255,.08);color:var(--dr-muted,#5a5645)}.px-ratio-box b{color:var(--dr-ink,#1a1830)}
+.px-ratio-box[hidden]{display:none}
+.px-wrong-btn{all:unset;box-sizing:border-box;cursor:pointer;padding:14px;border-radius:18px;text-align:center;border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.08);transition:transform .25s var(--v50-ease),box-shadow .25s}
+.px-wrong-btn:hover{transform:translateY(-3px);box-shadow:0 16px 26px -18px rgba(239,68,68,.9)}
+.px-wrong-btn b{display:block;font-size:30px;font-weight:900;line-height:1.1;color:#ef4444}
+.px-wrong-btn span{font-size:12px;font-weight:800;color:var(--dr-muted,#5a5645)}
+
+/* ---------- wrong answers sheet ---------- */
+html.ws-open,html.ws-open body{overflow:hidden}
+#wrongSheet{position:fixed;inset:0;z-index:99995;display:flex;align-items:flex-end;justify-content:center}
+#wrongSheet[hidden]{display:none}
+.ws-back{position:absolute;inset:0;background:rgba(10,10,32,.6);backdrop-filter:blur(5px);animation:prFade .25s}
+.ws-panel{position:relative;width:min(760px,100%);height:min(92vh,100%);display:flex;flex-direction:column;border-radius:28px 28px 0 0;background:var(--dr-bg,#f6edd9);color:var(--dr-ink,#1a1830);box-shadow:0 -30px 70px -20px rgba(0,0,0,.6);animation:v50Sheet .4s var(--v50-ease)}
+@media(min-width:900px){#wrongSheet{align-items:center}.ws-panel{height:86vh;border-radius:28px}}
+.ws-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 18px 8px}
+.ws-head b{display:block;font-size:19px;font-weight:900}.ws-head span{display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:var(--dr-muted,#5a5645)}
+.ws-head button{all:unset;cursor:pointer;flex:0 0 36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(124,92,255,.16);font-weight:900}
+.ws-chips{display:flex;gap:8px;flex-wrap:wrap;padding:6px 18px 10px}
+.ws-chips button{all:unset;cursor:pointer;padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:800;border:1.5px solid var(--dr-line,#d9d2c0);background:var(--dr-card,#fff)}
+.ws-chips button.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+.ws-list{flex:1;overflow:auto;padding:4px 18px 28px;-webkit-overflow-scrolling:touch}
+.ws-group{position:sticky;top:0;z-index:2;margin:14px -6px 8px;padding:9px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(124,92,255,.22),rgba(201,162,39,.2));backdrop-filter:blur(8px)}
+.ws-group b{display:block;font-size:14px;font-weight:900}.ws-group span{font-size:12px;font-weight:700;color:var(--dr-muted,#5a5645)}
+.ws-q{margin:0 0 14px;padding:14px;border-radius:20px;background:var(--dr-card,#fff);border:1px solid var(--dr-line,#e2d4b4)}
+.ws-qh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.ws-qh b{font-size:13px;color:#7c3aed}
+.ws-qh em{font-style:normal;font-size:11.5px;font-weight:900;padding:3px 10px;border-radius:99px;color:#fff}.ws-qh em.bad{background:#ef4444}.ws-qh em.skip{background:#eab308}
+.ws-qt{font-weight:800;font-size:15px;line-height:1.5;margin-bottom:10px;white-space:pre-wrap}
+.ws-o{display:flex;align-items:center;gap:10px;margin-top:7px;padding:9px 12px;border-radius:14px;border:1.5px solid var(--dr-line,#e2d4b4);background:color-mix(in srgb,var(--dr-card,#fff) 80%,transparent)}
+.ws-o .t{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:50%;font-weight:900;font-size:13px;background:var(--dr-cream,#ece0c6)}
+.ws-o .x{flex:1;min-width:0;font-size:14px;line-height:1.4}
+.ws-o em{font-style:normal;font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.9);color:#111;white-space:nowrap}
+.ws-o.ok{border-color:#16a34a;background:rgba(22,163,74,.12)}.ws-o.ok .t{background:#16a34a;color:#fff}
+.ws-o.bad{border-color:#ef4444;background:rgba(239,68,68,.12)}.ws-o.bad .t{background:#ef4444;color:#fff}
+
+/* ---------- exam activity chart ---------- */
+.act-chart{display:grid;grid-template-columns:repeat(30,1fr);gap:4px;align-items:end;height:150px;margin-top:8px}
+.act-col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.act-stack{flex:1;display:flex;flex-direction:column;justify-content:flex-end;border-radius:6px;background:color-mix(in srgb,var(--dr-line,#ddd) 35%,transparent);overflow:hidden}
+.act-stack i{display:block;width:100%;min-height:0;transition:height .6s var(--v50-ease)}
+.act-stack .mcq,.act-legend .mcq{background:linear-gradient(180deg,#8b5cf6,#4f46e5)}.act-stack .cq,.act-legend .cq{background:linear-gradient(180deg,#fbbf24,#f97316)}
+.act-col span{display:block;height:14px;margin-top:4px;text-align:center;font-size:9.5px;font-weight:800;color:var(--dr-muted,#5a5645)}
+.act-legend{display:flex;gap:16px;margin-top:6px;font-size:12px;font-weight:700;color:var(--dr-muted,#5a5645)}.act-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
+
+/* ---------- tasks ---------- */
+.tk-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;margin:0 0 10px;border-radius:18px;border:1px solid var(--dr-line,#e2d4b4);background:linear-gradient(160deg,var(--dr-card,#fff),color-mix(in srgb,var(--dr-card,#fff) 90%,#7c5cff 10%))}
+.tk-row.done{border-color:rgba(22,163,74,.5);background:linear-gradient(160deg,var(--dr-card,#fff),rgba(22,163,74,.1))}.tk-row.off{opacity:.6}
+.tk-main{flex:1 1 220px;min-width:0}.tk-main b{display:block;font-size:15px;font-weight:850;color:var(--dr-ink,#1a1830)}.tk-main p{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--dr-muted,#5a5645)}
+.tk-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tk-meta span{padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:rgba(124,92,255,.12);color:var(--dr-ink,#1a1830)}.tk-meta .tk-pts{background:rgba(201,162,39,.25);color:#7a5a00}.tk-meta .tk-due{background:rgba(239,68,68,.12);color:#b91c1c}
+.tk-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tk-act .btn{min-height:40px;padding:0 14px;font-size:13px}
+.tk-st{padding:6px 12px;border-radius:99px;font-size:12px;font-weight:900}.tk-st.ok{background:#dcfce7;color:#14532d}.tk-st.wait{background:#fef3c7;color:#78350f}.tk-st.bad{background:#ffe4e6;color:#881337}
+.tk-check{display:flex!important;align-items:flex-start;gap:10px}.tk-check input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}
+#adminTasksContent textarea,#adminMcqAddContent textarea{width:100%;border-radius:14px;padding:12px;font:inherit;border:1.5px solid var(--dr-line,#d9dce6);background:var(--dr-card,#fff);color:var(--dr-ink,#1a1830);resize:vertical}
+
+/* ---------- profile: collapsible histories + header buttons + recovery ---------- */
+.px-acc>h3{cursor:pointer;display:flex!important;align-items:center;justify-content:space-between;gap:10px}
+.px-acc>h3:after{content:"▾";flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:14px;background:rgba(124,92,255,.14);transition:transform .3s var(--v50-ease)}
+.px-acc.open>h3:after{transform:rotate(180deg)}
+.px-acc:not(.open)>:not(h3){display:none!important}
+#screen-profile>#recoveryCard,#screen-profile #recoveryCard{display:none!important}
+#screen-recovery #recoveryCard{display:block!important}
+.px-extras{display:contents}
+
+/* ---------- admin dashboard ---------- */
+html:root:root body #screen-admin .admin-head{position:relative;overflow:hidden;padding:26px 24px!important;border-radius:30px!important;color:#fff!important;border:0!important;background:linear-gradient(120deg,#1e1b4b,#4338ca 45%,#7c3aed 75%,#db2777)!important;background-size:180% 180%!important;animation:lvShift 12s ease-in-out infinite;box-shadow:0 30px 60px -28px rgba(79,70,229,.8)!important}
+html:root:root body #screen-admin .admin-head:before{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 68%);animation:lvOrb 8s ease-in-out infinite}
+html:root:root body #screen-admin .admin-head :is(h2,p,span){color:#fff!important;-webkit-text-fill-color:#fff!important;position:relative}
+html:root:root body #screen-admin .admin-head h2{font-size:clamp(26px,4.4vw,38px)!important;margin:6px 0 4px!important}
+html:root:root body #screen-admin .admin-head p{opacity:.88}
+html:root:root body #screen-admin .admin-badge{display:inline-block;padding:4px 12px;border-radius:99px;font-size:11.5px;font-weight:900;letter-spacing:.1em;background:rgba(255,255,255,.2)!important;border:1px solid rgba(255,255,255,.4)}
+html:root:root body #screen-admin #adminRefreshBtn{position:relative;background:rgba(255,255,255,.95)!important;color:#312e81!important;-webkit-text-fill-color:#312e81!important;border:0!important}
+html:root:root body #screen-admin .admin-stats{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:14px!important}
+@media(max-width:760px){html:root:root body #screen-admin .admin-stats{grid-template-columns:1fr 1fr!important}}
+html:root:root body #screen-admin .admin-stat{position:relative;overflow:hidden;padding:18px 16px!important;border-radius:24px!important;text-align:left!important;border:1px solid var(--dr-line,#e2d4b4)!important;background:linear-gradient(160deg,var(--dr-card,#fff),color-mix(in srgb,var(--dr-card,#fff) 88%,var(--sc,#6366f1) 12%))!important;box-shadow:0 18px 34px -26px var(--sc,#6366f1)!important;transition:transform .3s var(--v50-ease),box-shadow .3s}
+html:root:root body #screen-admin .admin-stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--sc,#6366f1)}
+html:root:root body #screen-admin .admin-stat:hover{transform:translateY(-5px);box-shadow:0 26px 40px -24px var(--sc,#6366f1)!important}
+html:root:root body #screen-admin .admin-stat span{display:block;font-size:12.5px;font-weight:800;color:var(--dr-muted,#5a5645)!important}
+html:root:root body #screen-admin .admin-stat strong{display:block;margin-top:6px;font-size:clamp(26px,4vw,34px);font-weight:950;line-height:1.1;color:var(--dr-ink,#1a1830)!important}
+html:root:root body #screen-admin .admin-stat small{display:block;margin-top:4px;font-size:11.5px;font-weight:700;color:var(--sc,#6366f1)!important}
+.ad-center{padding:22px!important;border-radius:30px!important}
+.ad-center-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.ad-center-head h3{margin:0!important;font-size:24px!important;font-weight:900}.ad-center-head p{margin:2px 0 0;font-size:13.5px;color:var(--dr-muted,#5a5645)}
+.ad-center-head input{flex:1 1 200px;max-width:320px;height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--dr-line,#d9dce6);background:var(--dr-card,#fff);color:var(--dr-ink,#1a1830);font:inherit}
+.ad-group{margin-top:22px}
+.ad-group-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:12px;padding-left:14px;border-left:5px solid transparent;border-image:linear-gradient(180deg,var(--ga),var(--gb)) 1}
+.ad-group-h b{font-size:17px;font-weight:900;color:var(--dr-ink,#1a1830)}.ad-group-h span{font-size:12.5px;font-weight:700;color:var(--dr-muted,#5a5645)}
+.ad-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+html:root:root body .ac-card{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:flex!important;flex-direction:column;gap:6px;min-height:150px;padding:18px 16px 16px!important;border-radius:24px!important;border:1px solid var(--dr-line,#e2d4b4)!important;background:linear-gradient(160deg,var(--dr-card,#fff),color-mix(in srgb,var(--dr-card,#fff) 88%,var(--ga) 12%))!important;transition:transform .35s var(--v50-ease),box-shadow .35s,border-color .3s}
+html:root:root body .ac-card:before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--ga),var(--gb));opacity:.14;transition:transform .5s var(--v50-ease),opacity .3s}
+html:root:root body .ac-card:hover{transform:translateY(-7px);border-color:var(--ga)!important;box-shadow:0 28px 44px -26px var(--ga)}
+html:root:root body .ac-card:hover:before{transform:scale(1.6);opacity:.22}
+html:root:root body .ac-card:active{transform:translateY(-2px) scale(.99)}
+.ac-ic{display:grid;place-items:center;width:50px;height:50px;border-radius:17px;font-style:normal;font-size:26px;color:#fff;background:linear-gradient(135deg,var(--ga),var(--gb));box-shadow:0 12px 22px -10px var(--ga)}
+.ac-card span{margin-top:6px;font-size:15.5px;font-weight:900;line-height:1.2;color:var(--dr-ink,#1a1830)!important}
+.ac-card small{font-size:12px;font-weight:600;line-height:1.4;color:var(--dr-muted,#5a5645)!important}
+.ac-go{position:absolute;right:14px;bottom:12px;font-size:20px;font-weight:900;color:var(--ga);opacity:0;transform:translateX(-8px);transition:all .3s var(--v50-ease)}
+.ac-card:hover .ac-go{opacity:1;transform:none}
+html:root:root body #screen-admin .admin-card{border-radius:28px!important}
+
 </style>
 <script id="v50-premium-js">
 (function(){
@@ -10326,51 +10456,59 @@ html.submit-in-view #qpBtn{opacity:0!important;pointer-events:none!important;tra
  /* the old slider initialises on DOMContentLoaded, so ours must run after it */
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(heroInit,0));else heroInit();
 
- /* ================= 3. my results (shared by home + profile) ================= */
- let RES={at:0,uid:null,rows:[],cq:0,busy:null};
- async function myResults(force){
-  const p=me();if(!p||!sb())return [];
-  const uid=p.user_id;
-  if(!force&&RES.uid===uid&&Date.now()-RES.at<25000)return RES.rows;
-  if(RES.busy&&RES.uid===uid)return RES.busy;
-  RES.uid=uid;
-  RES.busy=(async()=>{
+ /* ================= 3. user data (home, profile, admin view) ================= */
+ const DATA={};
+ async function loadUser(uid,force){
+  if(!uid||!sb())return {rows:[],cqRows:[],done:[]};
+  const d=DATA[uid]=DATA[uid]||{at:0,rows:[],cqRows:[],done:[],busy:null};
+  if(!force&&Date.now()-d.at<25000)return d;
+  if(d.busy)return d.busy;
+  d.busy=(async()=>{
    try{
-    const [r,w]=await Promise.all([
-     sb().from('results').select('subject,chapter,exam,correct,total,percent,status,attempted_at').eq('user_id',uid).order('attempted_at',{ascending:false}).limit(500),
-     sb().from('written_submissions').select('id,status,submitted_at').eq('user_id',uid).limit(500)
-    ]);
-    RES.rows=(!r.error&&Array.isArray(r.data))?r.data.filter(x=>x.status!=='cancelled'):[];
-    RES.cqRows=(!w.error&&Array.isArray(w.data))?w.data.filter(x=>x.status!=='cancelled'):[];
-    RES.cq=RES.cqRows.length;RES.at=Date.now();
-   }catch(e){RES.rows=[];RES.cqRows=[];RES.cq=0;}
-   RES.busy=null;return RES.rows;
+    const cols='subject,chapter,exam,correct,total,percent,status,attempted_at';
+    let r=await sb().from('results').select(cols+',answers').eq('user_id',uid).order('attempted_at',{ascending:false}).limit(500);
+    if(r.error&&/answers/i.test(r.error.message||''))r=await sb().from('results').select(cols).eq('user_id',uid).order('attempted_at',{ascending:false}).limit(500);
+    const w=await sb().from('written_submissions').select('id,status,score,submitted_at,exam_id').eq('user_id',uid).limit(500);
+    const tc=await sb().from('task_completions').select('task_id,status,points,requested_at,decided_at').eq('user_id',uid).limit(500);
+    d.rows=(!r.error&&Array.isArray(r.data))?r.data.filter(x=>x.status!=='cancelled'):[];
+    d.cqRows=(!w.error&&Array.isArray(w.data))?w.data.filter(x=>x.status!=='cancelled'):[];
+    d.done=(!tc.error&&Array.isArray(tc.data))?tc.data:[];
+    d.at=Date.now();
+   }catch(e){}
+   d.busy=null;return d;
   })();
-  return RES.busy;
+  return d.busy;
  }
+ const myId=()=>{const p=me();return p?p.user_id:null;};
+ const isAdm=()=>!!(me()&&me().is_admin);
  function dayKey(d){const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
- /* Points: 10 for every exam attended (MCQ and CQ) + 2 for every correct answer */
- const PT_EXAM=10,PT_CORRECT=2;
- function analyse(rows){
-  const cqRows=RES.cqRows||[],mcq=rows.length,cq=cqRows.length,total=mcq+cq;
+ /* Points:  +10 per exam attended (MCQ & CQ) · +2 per correct answer · −1 per incorrect answer · + CQ marks · + task points */
+ const PT_EXAM=10,PT_CORRECT=2,PT_WRONG=1;
+ function analyse(d){
+  const rows=d.rows||[],cqRows=d.cqRows||[],mcq=rows.length,cq=cqRows.length,total=mcq+cq;
   const avg=mcq?Math.round(rows.reduce((s,r)=>s+(Number(r.percent)||0),0)/mcq):0;
   const days=new Set(rows.map(r=>dayKey(r.attempted_at)).concat(cqRows.filter(r=>r.submitted_at).map(r=>dayKey(r.submitted_at))));
-  let streak=0;const d=new Date();if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);
-  while(days.has(dayKey(d))){streak++;d.setDate(d.getDate()-1);}
+  let streak=0;const dd=new Date();if(!days.has(dayKey(dd)))dd.setDate(dd.getDate()-1);
+  while(days.has(dayKey(dd))){streak++;dd.setDate(dd.getDate()-1);}
   const bySub={};rows.forEach(r=>{const k=r.subject;(bySub[k]=bySub[k]||{n:0,sum:0});bySub[k].n++;bySub[k].sum+=Number(r.percent)||0;});
   const subs=Object.keys(bySub).map(k=>({key:k,n:bySub[k].n,avg:Math.round(bySub[k].sum/bySub[k].n)})).sort((a,b)=>b.avg-a.avg);
   const correct=rows.reduce((s,r)=>s+(Number(r.correct)||0),0);
   const questions=rows.reduce((s,r)=>s+(Number(r.total)||0),0);
   const wrong=Math.max(0,questions-correct);
   const best=rows.reduce((m,r)=>Math.max(m,Number(r.percent)||0),0);
-  const points=total*PT_EXAM+correct*PT_CORRECT;
-  return {total,mcq,cq,avg,streak,days,subs,best,points,correct,wrong,questions};
+  const cqMarks=cqRows.reduce((s,r)=>s+(r.status==='graded'?(Number(r.score)||0):0),0);
+  const taskPts=(d.done||[]).filter(x=>x.status==='approved').reduce((s,x)=>s+(Number(x.points)||0),0);
+  const parts={exams:total*PT_EXAM,correct:correct*PT_CORRECT,wrong:wrong*PT_WRONG,cq:cqMarks,tasks:taskPts};
+  const raw=parts.exams+parts.correct-parts.wrong+parts.cq+parts.tasks;
+  const points=Math.max(0,Math.round(raw*10)/10);
+  const ratio=total?Math.round(points/total*10)/10:0;
+  return {total,mcq,cq,avg,streak,days,subs,best,correct,wrong,questions,cqMarks,taskPts,parts,raw,points,ratio};
  }
  const LEVELS=[[0,'Beginner'],[50,'Learner'],[150,'Achiever'],[350,'Scholar'],[650,'Expert'],[1100,'Master'],[1800,'Legend']];
  function xpLevel(pts){let i=0;for(let k=0;k<LEVELS.length;k++)if(pts>=LEVELS[k][0])i=k;const lo=LEVELS[i][0],hi=LEVELS[i+1]?LEVELS[i+1][0]:null;return {i,name:LEVELS[i][1],lo,hi,pct:hi?Math.round((pts-lo)/(hi-lo)*100):100};}
  const plain=s=>{try{return window.plainName?plainName(s):String(s).replace(/\s*\[[^\]]*\]\s*$/,'');}catch(e){return s;}};
 
- /* ================= 4. home: welcome / progress, stats, features, steps ================= */
+ /* ================= 4. home: greeting, course statistics, features, steps ================= */
  function countData(){
   let courses=0,chapters=0,exams=0,questions=0;
   try{
@@ -10384,11 +10522,16 @@ html.submit-in-view #qpBtn{opacity:0!important;pointer-events:none!important;tra
   const lede=host.querySelector('.lede');
   const w=document.createElement('section');w.id='homeWelcome';w.className='hx hx-welcome pr-rv';
   if(lede)host.insertBefore(w,lede);else host.insertBefore(w,host.firstChild);
+  const st=document.createElement('section');st.id='homeStats';st.className='hx hx-stats2 pr-rv';
+  st.innerHTML='<div class="hs-head" id="hsHead"></div><div class="hs-grid">'
+   +[['📚','courses','Courses','#6366f1','#8b5cf6'],['📖','chapters','Chapters','#0ea5e9','#06b6d4'],['📝','exams','Practice Exams','#f97316','#f59e0b'],['❓','questions','Questions','#ec4899','#f43f5e']]
+     .map((s,i)=>'<div class="hs-card" style="--a:'+s[3]+';--b:'+s[4]+';--d:'+(i*80)+'ms"><span class="hs-orb"></span><i>'+s[0]+'</i><b data-k="'+s[1]+'">0</b><span class="hs-l">'+s[2]+'</span></div>').join('')
+   +'</div>';
+  if(lede)host.insertBefore(st,lede);else host.insertBefore(st,w.nextSibling);
   const rest=document.createElement('div');rest.id='homeExtras';rest.className='hx-wrap';
   rest.innerHTML=
-   '<section class="hx hx-stats pr-rv"><div class="hx-stat"><b data-k="courses">0</b><span>Courses</span></div><div class="hx-stat"><b data-k="chapters">0</b><span>Chapters</span></div><div class="hx-stat"><b data-k="exams">0</b><span>Practice Exams</span></div><div class="hx-stat"><b data-k="questions">0</b><span>Questions</span></div></section>'
-   +'<section class="hx hx-features"><div class="hx-head pr-rv"><span class="hx-eyebrow">Everything in one place</span><h2>A complete study platform</h2><p>Practise, get feedback, learn live and track your growth.</p></div><div class="hx-grid">'
-   +[['⏱️','Timed MCQ exams','Real exam timer, instant marks and a full answer sheet after every attempt.'],['✍️','CQ / written exams','Upload your written answers and receive marks with feedback from your teacher.'],['🔴','Live classes','Join live classes, chat with your teacher and even ask questions with your mic.'],['📚','Notes & video lectures','Chapter-wise PDFs and videos, organised by subject so nothing is hard to find.'],['🏆','Leaderboard','See how you rank in every exam and among the top performers.'],['🔔','Smart notifications','Be the first to know when a new exam or a live class starts.']]
+   '<section class="hx hx-features"><div class="hx-head pr-rv"><span class="hx-eyebrow">Everything in one place</span><h2>A complete study platform</h2><p>Practise, get feedback, learn live and track your growth.</p></div><div class="hx-grid">'
+   +[['⏱️','Timed MCQ exams','Real exam timer, instant marks and a full answer sheet after every attempt.'],['✍️','CQ / written exams','Upload your written answers and receive marks with feedback from your teacher.'],['🔴','Live classes','Join live classes, chat with your teacher and even ask questions with your mic.'],['📚','Notes & video lectures','Chapter-wise PDFs and videos, organised by subject so nothing is hard to find.'],['🏆','Leaderboard','See how you rank in every exam and among the top performers.'],['🎯','Tasks & points','Earn points for exams, correct answers and tasks from your teacher.']]
      .map((f,i)=>'<article class="hx-card pr-rv" style="--d:'+(i*70)+'ms"><i>'+f[0]+'</i><h3>'+f[1]+'</h3><p>'+f[2]+'</p></article>').join('')
    +'</div></section>'
    +'<section class="hx hx-steps"><div class="hx-head pr-rv"><span class="hx-eyebrow">How it works</span><h2>Three steps to better marks</h2></div><div class="hx-steps-grid">'
@@ -10398,103 +10541,219 @@ html.submit-in-view #qpBtn{opacity:0!important;pointer-events:none!important;tra
   host.appendChild(rest);
   updateStats(true);updateWelcome();
   if('IntersectionObserver' in window){
-   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('pr-in');io.unobserve(e.target);if(e.target.classList.contains('hx-stats'))countUp(e.target);}}),{threshold:.12});
+   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('pr-in');io.unobserve(e.target);if(e.target.classList.contains('hx-stats2'))countUp(e.target);}}),{threshold:.12});
    host.querySelectorAll('.hx .pr-rv, .hx.pr-rv').forEach(el=>io.observe(el));
-  }else host.querySelectorAll('.pr-rv').forEach(el=>el.classList.add('pr-in'));
+  }else{host.querySelectorAll('.pr-rv').forEach(el=>el.classList.add('pr-in'));}
  }
  let lastCounts='';
  function updateStats(initial){
   const c=countData(),sig=JSON.stringify(c);if(sig===lastCounts)return;lastCounts=sig;
-  document.querySelectorAll('.hx-stat b').forEach(b=>{b.dataset.v=c[b.dataset.k]||0;if(initial||b.dataset.done){b.textContent=(c[b.dataset.k]||0).toLocaleString('en-US');}});
+  document.querySelectorAll('.hs-card b').forEach(b=>{b.dataset.v=c[b.dataset.k]||0;if(initial||b.dataset.done){b.textContent=(c[b.dataset.k]||0).toLocaleString('en-US');}});
  }
  function countUp(root){
   root.querySelectorAll('b[data-k]').forEach(b=>{
    const to=Number(b.dataset.v)||0;b.dataset.done='1';
    if(reduce||to<2){b.textContent=to.toLocaleString('en-US');return;}
-   const t0=performance.now(),D=1400;
+   const t0=performance.now(),D=1500;
    (function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);b.textContent=Math.round(to*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(f);})(t0);
   });
  }
  function greet(){const h=new Date().getHours();return h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night';}
- async function updateWelcome(){
-  const w=$('homeWelcome');if(!w)return;const p=me();
+ function updateWelcome(){
+  const w=$('homeWelcome'),hd=$('hsHead');if(!w)return;const p=me();
   if(!p){
+   w.hidden=false;if(hd)hd.innerHTML='';
    w.className='hx hx-welcome hx-guest pr-rv pr-in';
    w.innerHTML='<div class="hx-guest-l"><span class="hx-eyebrow">Free to start</span><h2>Practise smarter.<br><span class="grad">Score higher.</span></h2><p>Timed MCQ &amp; CQ exams, instant answer sheets, live classes and a leaderboard — everything for SSC, HSC and Admission.</p><div class="hx-cta"><button type="button" class="btn btn-primary" id="hxLogin">🔐 Log in / Sign up</button><button type="button" class="btn btn-ghost" id="hxExplore">Explore levels ↓</button></div></div><div class="hx-guest-r" aria-hidden="true"><span>🎯</span><span>📘</span><span>🏆</span><span>⚡</span></div>';
    $('hxLogin').addEventListener('click',()=>{const b=$('authActionBtn');if(b)b.click();});
    $('hxExplore').addEventListener('click',()=>{const t=$('levelSSC');if(t)t.scrollIntoView({behavior:'smooth',block:'center'});});
    return;
   }
-  w.className='hx hx-welcome hx-user pr-rv pr-in';
-  const name=esc(p.username||'Student');
-  w.innerHTML='<div class="hx-user-top"><div class="hx-av" id="hxAv">'+esc((p.username||'S').charAt(0).toUpperCase())+'</div><div><span class="hx-eyebrow">'+greet()+'</span><h2>Welcome back, '+name+' 👋</h2></div></div><div class="hx-tiles" id="hxTiles"><div class="hx-tile skel"></div><div class="hx-tile skel"></div><div class="hx-tile skel"></div><div class="hx-tile skel"></div></div><div id="hxNext"></div>';
-  const rows=await myResults(true);if(me()!==p&&(!me()||me().user_id!==p.user_id))return;
-  const a=analyse(rows),lv=xpLevel(a.points);
-  const tile=(ic,v,l,c,sub)=>'<div class="hx-tile" style="--c:'+c+'"><i>'+ic+'</i><b>'+v+'</b><span>'+l+'</span>'+(sub?'<em>'+sub+'</em>':'')+'</div>';
-  $('hxTiles').innerHTML=tile('📝',a.total,'Exams attended','#7c5cff','MCQ '+a.mcq+' · CQ '+a.cq)
-   +tile('⭐',a.points,'Points','#c9a227','Level '+(lv.i+1)+' · '+lv.name)
-   +'<div class="hx-tile hx-cw" style="--c:#16a34a"><i>🎯</i><div class="hx-cw-row"><div><b class="ok">'+a.correct+'</b><span>✔ Correct</span></div><div><b class="bad">'+a.wrong+'</b><span>✘ Incorrect</span></div></div><span class="hx-sub2">answers so far</span></div>'
-   +tile('🔥',a.streak,'Day streak','#f97316','keep it going!');
-  let next='';
-  if(!rows.length){next='<div class="hx-next"><div><b>Take your first exam</b><span>Pick a level below and start a short timed MCQ exam.</span></div><button type="button" class="btn btn-primary" data-go="HSC">Start now →</button></div>';}
-  else{
-   const weak=a.subs.filter(s=>s.n>=1).slice().sort((x,y)=>x.avg-y.avg)[0];
-   if(weak&&weak.avg<80)next='<div class="hx-next"><div><b>Practise '+esc(plain(weak.key))+'</b><span>Your average there is '+weak.avg+'% — a few more exams will lift it.</span></div><button type="button" class="btn btn-primary" data-sub="'+esc(weak.key)+'">Open subject →</button></div>';
-   else next='<div class="hx-next"><div><b>You are doing great! 🎉</b><span>Keep your streak alive with one more exam today.</span></div><button type="button" class="btn btn-primary" data-go="HSC">Practise →</button></div>';
+  w.innerHTML='';w.hidden=true;                 /* students & teachers: no big welcome card */
+  if(hd){
+   if(p.is_admin)hd.innerHTML='';                 /* the teacher gets no greeting card */
+   else hd.innerHTML='<span class="hx-eyebrow">'+greet()+'</span><h2>Hi '+esc(p.username||'Student')+' 👋 <span class="grad">ready to learn?</span></h2>';
   }
-  $('hxNext').innerHTML=next;
-  const nb=$('hxNext').querySelector('button');
-  if(nb)nb.addEventListener('click',()=>{
-   if(nb.dataset.sub&&typeof showChapters==='function'){try{showChapters(nb.dataset.sub);return;}catch(e){}}
-   if(window.drShowLevel)window.drShowLevel(nb.dataset.go||'HSC');
-  });
  }
- /* refresh home data when the home screen is shown again / when login state changes */
  let lastUid='';
  setInterval(()=>{
-  const p=me(),uid=p?p.user_id:'';
-  if(uid!==lastUid){lastUid=uid;RES.at=0;updateWelcome();}
+  const p=me(),uid=p?p.user_id+(p.is_admin?'a':''):'';
+  if(uid!==lastUid){lastUid=uid;updateWelcome();}
   updateStats(false);
  },1500);
- (function(){
-  const h=$('screen-subjects');if(!h)return;
-  new MutationObserver(()=>{if(!h.hidden&&me()&&Date.now()-RES.at>20000)updateWelcome();}).observe(h,{attributes:true,attributeFilter:['hidden']});
- })();
 
- /* ================= 5. profile: level, achievements, activity, mastery ================= */
+ /* ================= 5. profile (student + admin view of a student) ================= */
  const BADGES=[
   ['🚀','First step','Finish your first exam',a=>a.total>=1],
   ['📈','Getting serious','Finish 5 exams',a=>a.total>=5],
   ['🏅','Dedicated','Finish 15 exams',a=>a.total>=15],
-  ['💯','Perfect score','Score 100% in an exam',a=>a.best>=100],
-  ['🎯','Sharp mind','Average 80%+ over 3+ exams',a=>a.total>=3&&a.avg>=80],
-  ['🔥','On fire','3-day study streak',a=>a.streak>=3],
-  ['⚡','Unstoppable','7-day study streak',a=>a.streak>=7],
+  ['💯','Perfect score','Score 100% in an MCQ exam',a=>a.best>=100],
+  ['🎯','Sharp mind','Average 80%+ over 3+ MCQ exams',a=>a.mcq>=3&&a.avg>=80],
+  ['🔥','On fire','3-day exam streak',a=>a.streak>=3],
+  ['⚡','Unstoppable','7-day exam streak',a=>a.streak>=7],
   ['🧭','All-rounder','Practise 3 different subjects',a=>a.subs.length>=3]
  ];
- function heat(a){
-  const cells=[],today=new Date();today.setHours(0,0,0,0);
-  const start=new Date(today);start.setDate(today.getDate()-83);
-  const counts={};(RES.rows||[]).forEach(r=>{const k=dayKey(r.attempted_at);counts[k]=(counts[k]||0)+1;});
-  const d=new Date(start);
-  for(let i=0;i<84;i++){const k=dayKey(d),c=counts[k]||0;cells.push('<i class="l'+Math.min(4,c)+'" title="'+k+': '+c+' exam'+(c===1?'':'s')+'"></i>');d.setDate(d.getDate()+1);}
-  return '<div class="px-heat">'+cells.join('')+'</div>';
+ function chapterKey(subject,chapter){
+  const chs=examData[subject]&&examData[subject].chapters;if(!chs)return null;
+  if(chs[chapter])return chapter;
+  const n=window.drNormCh?window.drNormCh(chapter):chapter;
+  return Object.keys(chs).find(k=>(window.drNormCh?window.drNormCh(k):k)===n)||null;
  }
+ function examOf(r){try{const k=chapterKey(r.subject,r.chapter);return k?examData[r.subject].chapters[k].exams[r.exam]||null:null;}catch(e){return null;}}
+ function fmtDate(v){try{return new Date(v).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return '';}}
+
+ /* ---- every incorrect answer, shown like the exam ---- */
+ function wrongItems(d){
+  const items=[];let old=0;
+  (d.rows||[]).forEach(r=>{
+   const ex=examOf(r);if(!ex)return;
+   if(!Array.isArray(r.answers)){if((Number(r.total)||0)>(Number(r.correct)||0))old++;return;}
+   (ex.questions||[]).forEach((q,i)=>{const a=r.answers[i];if(a===q.answer)return;items.push({r,q,i,a:(a===null||a===undefined)?null:a});});
+  });
+  return {items,old};
+ }
+ function openWrong(d,who){
+  let sh=$('wrongSheet');
+  if(!sh){
+   sh=document.createElement('div');sh.id='wrongSheet';sh.hidden=true;
+   sh.innerHTML='<div class="ws-back"></div><div class="ws-panel" role="dialog" aria-label="Incorrect answers"><div class="ws-head"><div><b id="wsTitle">Incorrect answers</b><span id="wsSub"></span></div><button type="button" id="wsClose" aria-label="Close">✕</button></div><div class="ws-chips" id="wsChips"></div><div class="ws-list" id="wsList"></div></div>';
+   document.body.appendChild(sh);
+   sh.querySelector('.ws-back').addEventListener('click',()=>{sh.hidden=true;document.documentElement.classList.remove('ws-open');});
+   $('wsClose').addEventListener('click',()=>{sh.hidden=true;document.documentElement.classList.remove('ws-open');});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden){sh.hidden=true;document.documentElement.classList.remove('ws-open');}});
+  }
+  const {items,old}=wrongItems(d),wrong=items.filter(x=>x.a!==null),skipped=items.filter(x=>x.a===null);
+  $('wsTitle').textContent=(who?who+' · ':'')+'Incorrect answers';
+  $('wsSub').textContent=items.length+' to review'+(old?' · '+old+' older attempt'+(old===1?'':'s')+' without saved answers':'');
+  let mode='all';
+  const tags=['A','B','C','D'];
+  function draw(){
+   const list=$('wsList');list.innerHTML='';
+   const shown=mode==='wrong'?wrong:mode==='skip'?skipped:items;
+   $('wsChips').innerHTML='<button type="button" data-m="all" class="'+(mode==='all'?'on':'')+'">All ('+items.length+')</button><button type="button" data-m="wrong" class="'+(mode==='wrong'?'on':'')+'">✘ Wrong ('+wrong.length+')</button><button type="button" data-m="skip" class="'+(mode==='skip'?'on':'')+'">— Not answered ('+skipped.length+')</button>';
+   $('wsChips').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;draw();}));
+   if(!shown.length){list.innerHTML='<div class="px-empty">'+(items.length?'Nothing in this filter.':'No incorrect answers to show yet 🎉'+(old?' (older attempts did not save the chosen answers).':''))+'</div>';return;}
+   let last='';
+   shown.forEach(x=>{
+    const key=x.r.subject+'|'+x.r.chapter+'|'+x.r.exam+'|'+x.r.attempted_at;
+    if(key!==last){last=key;const h=document.createElement('div');h.className='ws-group';h.innerHTML='<b>'+esc(x.r.exam)+'</b><span>'+esc(plain(x.r.subject))+' · '+esc(x.r.chapter)+' · '+esc(fmtDate(x.r.attempted_at))+'</span>';list.appendChild(h);}
+    const c=document.createElement('div');c.className='ws-q';
+    const head=document.createElement('div');head.className='ws-qh';head.innerHTML='<b>Question '+(x.i+1)+'</b><em class="'+(x.a===null?'skip':'bad')+'">'+(x.a===null?'— Not answered':'✘ Wrong')+'</em>';
+    const qt=document.createElement('div');qt.className='ws-qt';qt.textContent=x.q.q;
+    c.append(head,qt);
+    (x.q.options||[]).forEach((o,k)=>{
+     const row=document.createElement('div');let cls='ws-o';let flag='';
+     if(k===x.q.answer){cls+=' ok';flag='Correct answer';}
+     if(x.a===k){cls+=' bad';flag='Your answer';}
+     row.className=cls;row.innerHTML='<span class="t">'+tags[k]+'</span><span class="x">'+o+'</span>'+(flag?'<em>'+flag+'</em>':'');c.appendChild(row);
+    });
+    list.appendChild(c);
+   });
+  }
+  draw();sh.hidden=false;document.documentElement.classList.add('ws-open');
+  const l=$('wsList');if(l)l.scrollTop=0;
+ }
+
+ /* ---- exam activity: last 30 days ---- */
+ function activityHtml(d){
+  const today=new Date();today.setHours(0,0,0,0);
+  const m={},c={};
+  (d.rows||[]).forEach(r=>{const k=dayKey(r.attempted_at);m[k]=(m[k]||0)+1;});
+  (d.cqRows||[]).forEach(r=>{if(r.submitted_at){const k=dayKey(r.submitted_at);c[k]=(c[k]||0)+1;}});
+  let tm=0,tc=0,max=1;const cols=[];
+  for(let i=29;i>=0;i--){
+   const dt=new Date(today);dt.setDate(today.getDate()-i);const k=dayKey(dt),a=m[k]||0,b=c[k]||0;tm+=a;tc+=b;max=Math.max(max,a+b);
+   cols.push({k,a,b,dt});
+  }
+  const bars=cols.map((x,idx)=>{
+   const hm=x.a/max*100,hc=x.b/max*100,tip=x.k+': '+x.a+' MCQ · '+x.b+' CQ';
+   return '<div class="act-col" title="'+tip+'"><div class="act-stack"><i class="cq" style="height:'+hc+'%"></i><i class="mcq" style="height:'+hm+'%"></i></div><span>'+((idx%5===0||idx===29)?x.dt.getDate():'')+'</span></div>';
+  }).join('');
+  return '<p class="card-hint">'+(tm+tc)+' exam'+((tm+tc)===1?'':'s')+' in the last 30 days — '+tm+' MCQ · '+tc+' CQ</p><div class="act-chart">'+bars+'</div><div class="act-legend"><span><i class="mcq"></i> MCQ</span><span><i class="cq"></i> CQ</span></div>';
+ }
+
+ /* ---- tasks (student) ---- */
+ async function myTasks(){
+  try{const r=await sb().from('tasks').select('*').eq('active',true).order('created_at',{ascending:false}).limit(100);return (!r.error&&Array.isArray(r.data))?r.data:null;}catch(e){return null;}
+ }
+ function tasksCard(tasks,d){
+  if(tasks===null)return '';
+  const done={};(d.done||[]).forEach(x=>{done[x.task_id]=x;});
+  const rows=tasks.map(t=>{
+   const c=done[t.id];let right='';
+   if(c){right=c.status==='approved'?'<span class="tk-st ok">✔ +'+(Number(c.points)||0)+' pts earned</span>':c.status==='pending'?'<span class="tk-st wait">⏳ Waiting for approval</span>':'<span class="tk-st bad">✘ Not approved</span>';}
+   else right='<button type="button" class="btn btn-primary tk-do" data-id="'+esc(t.id)+'">✔ Mark as done</button>';
+   const due=t.due_at?'<span class="tk-due">Due '+esc(fmtDate(t.due_at))+'</span>':'';
+   return '<div class="tk-row'+(c&&c.status==='approved'?' done':'')+'"><div class="tk-main"><b>'+esc(t.title)+'</b>'+(t.description?'<p>'+esc(t.description).replace(/\n/g,'<br>')+'</p>':'')+'<div class="tk-meta"><span class="tk-pts">+'+(Number(t.points)||0)+' points</span>'+due+(t.needs_approval?'<span class="tk-appr">teacher approves</span>':'')+'</div></div><div class="tk-act">'+right+'</div></div>';
+  }).join('');
+  return '<div class="profile-card" id="tkCard"><h3>🎯 Tasks from your teacher</h3>'+(rows||'<div class="px-empty">No tasks right now. New tasks from your teacher will appear here.</div>')+'</div>';
+ }
+
+ /* ---- shared renderer ---- */
+ function renderProfile(box,d,opts){
+  opts=opts||{};
+  const a=analyse(d),lv=xpLevel(a.points);
+  const brk=(l,v,s,c)=>'<div class="px-brk"><span>'+l+'</span><em>'+s+'</em><b class="'+c+'">'+v+'</b></div>';
+  const signed=v=>(v>=0?'+':'−')+Math.abs(Math.round(v*10)/10);
+  const sub=a.subs.length?a.subs.map(s=>{const c=s.avg>=75?'#16a34a':s.avg>=50?'#eab308':'#ef4444';return '<div class="px-sub"><div class="px-sub-h"><b>'+esc(plain(s.key))+'</b><span>'+s.avg+'% · '+s.n+' exam'+(s.n===1?'':'s')+'</span></div><div class="px-bar"><i style="width:'+Math.max(4,s.avg)+'%;background:'+c+'"></i></div></div>';}).join(''):'<div class="px-empty">Take an exam to see subject strength here.</div>';
+  const badges=BADGES.map(b=>{const on=b[3](a);return '<div class="px-badge'+(on?' on':'')+'" title="'+esc(b[2])+'"><i>'+(on?b[0]:'🔒')+'</i><b>'+b[1]+'</b><span>'+b[2]+'</span></div>';}).join('');
+  box.innerHTML=
+   '<div class="profile-card px-level"><div class="px-level-top"><div class="px-ring" style="--p:'+lv.pct+'"><b>'+(lv.i+1)+'</b></div><div><span class="hx-eyebrow">'+(opts.admin?'Points':'Your points')+'</span><h3>'+a.points+' points · '+lv.name+'</h3><p>'+(lv.hi?(Math.max(0,lv.hi-a.points))+' more points to reach '+LEVELS[lv.i+1][1]:'Top level reached!')+'</p></div></div><div class="px-bar big"><i style="width:'+Math.max(3,lv.pct)+'%"></i></div>'
+   +'<div class="px-brks">'
+    +brk('Exams attended',signed(a.parts.exams),a.total+' × '+PT_EXAM,'pos')
+    +brk('Correct answers',signed(a.parts.correct),a.correct+' × '+PT_CORRECT,'pos')
+    +brk('Incorrect answers',signed(-a.parts.wrong),a.wrong+' × '+PT_WRONG+' (negative)','neg')
+    +brk('CQ marks',signed(a.parts.cq),'marks obtained','pos')
+    +brk('Task points',signed(a.parts.tasks),'approved tasks','pos')
+    +'<div class="px-brk tot"><span>Total points</span><em></em><b>'+a.points+'</b></div></div>'
+   +'<button type="button" class="px-ratio-btn" id="pxRatioBtn">📐 Point ratio <b>'+a.ratio+'</b> <i>▾</i></button><div class="px-ratio-box" id="pxRatioBox" hidden>Total points ÷ total exams<br><b>'+a.points+' ÷ '+(a.total||0)+' = '+a.ratio+' points per exam</b></div>'
+   +'<div class="px-cw"><div class="ok"><b>'+a.correct+'</b><span>✔ Correct answers</span></div><button type="button" class="bad px-wrong-btn" id="pxWrongBtn"><b>'+a.wrong+'</b><span>✘ Incorrect answers · tap to review</span></button></div>'
+   +'<div class="px-minis"><div><b>'+a.total+'</b><span>📝 exams ('+a.mcq+' MCQ · '+a.cq+' CQ)</span></div><div><b>'+a.streak+'</b><span>🔥 day streak</span></div><div><b>'+a.best+'%</b><span>🏆 best MCQ score</span></div></div></div>'
+   +'<div id="tkSlot"></div>'
+   +'<div class="profile-card"><h3>🏅 Achievements</h3><div class="px-badges">'+badges+'</div></div>'
+   +'<div class="profile-card"><h3>📅 Exam activity</h3>'+activityHtml(d)+'</div>'
+   +'<div class="profile-card"><h3>📊 Subject strength</h3>'+sub+'</div>';
+  $('pxRatioBtn').addEventListener('click',()=>{const b=$('pxRatioBox');b.hidden=!b.hidden;$('pxRatioBtn').classList.toggle('open',!b.hidden);});
+  $('pxWrongBtn').addEventListener('click',()=>openWrong(d,opts.name));
+  return a;
+ }
+ async function fillTasks(d,uid,asAdmin){
+  const slot=$('tkSlot');if(!slot)return;
+  if(asAdmin){
+   const tasks=await (async()=>{try{const r=await sb().from('tasks').select('id,title,points').order('created_at',{ascending:false}).limit(200);return r.data||[];}catch(e){return [];}})();
+   const byId={};tasks.forEach(t=>{byId[t.id]=t;});
+   const rows=(d.done||[]).map(c=>{const t=byId[c.task_id]||{};return '<div class="tk-row'+(c.status==='approved'?' done':'')+'"><div class="tk-main"><b>'+esc(t.title||'Task')+'</b><div class="tk-meta"><span class="tk-pts">'+(Number(c.points)||0)+' pts</span></div></div><div class="tk-act"><span class="tk-st '+(c.status==='approved'?'ok':c.status==='pending'?'wait':'bad')+'">'+esc(c.status)+'</span></div></div>';}).join('');
+   slot.innerHTML='<div class="profile-card"><h3>🎯 Tasks of this student</h3>'+(rows||'<div class="px-empty">No task activity yet.</div>')+'<div style="margin-top:12px"><button type="button" class="btn btn-primary" id="pxAssign">➕ Assign a task to this student</button></div></div>';
+   const b=$('pxAssign');if(b)b.addEventListener('click',()=>{if(window.drTasksAdmin)window.drTasksAdmin.open({userId:uid});});
+   return;
+  }
+  const tasks=await myTasks();slot.innerHTML=tasksCard(tasks,d);
+  slot.querySelectorAll('.tk-do').forEach(b=>b.addEventListener('click',async()=>{
+   b.disabled=true;
+   try{const r=await sb().from('task_completions').insert({task_id:b.dataset.id});if(r.error)throw r.error;
+    try{toast('✅ Sent! Your points will be added','success',2600);}catch(e){}
+    const dd=await loadUser(uid,true);renderProfile($('profExtras'),dd,{});fillTasks(dd,uid,false);
+   }catch(err){b.disabled=false;try{toast('Could not complete: '+(err.message||err),'error',3500);}catch(e){}}
+  }));
+ }
+
+ /* ---- own profile page ---- */
+ const QUICK=[['🛠️','Admin dashboard','adminBtn'],['🧩','Add MCQ exam','adminGoMcqAdd'],['✍️','Add CQ exam','adminGoWritten'],['🎯','Tasks & points','adminGoTasks'],['📎','Materials','adminGoMaterials'],['🖼️','Home slider','adminGoSlider'],['🧰','Exam data manager','adminGoExamDataManager'],['📊','MCQ results','adminGoMcqHistory'],['📝','CQ results','adminGoCqHistory'],['👥','Students','adminStatUsers'],['📢','Announcements','navAnnounceBtn'],['🔴','Live class','drawerLiveClass']];
  async function adminStats(){
   const c=sb();if(!c)return null;
   const today=new Date();today.setHours(0,0,0,0);const iso=today.toISOString();
   const cnt=async mk=>{try{const r=await mk();if(!r||r.error)return null;return r.count!=null?r.count:(Array.isArray(r.data)?r.data.length:0);}catch(e){return null;}};
-  const [students,attempts,todayN,cqWait,live,ann]=await Promise.all([
+  const [students,attempts,todayN,cqWait,live,ann,tasks]=await Promise.all([
    cnt(()=>c.from('profiles').select('user_id',{count:'exact',head:true}).eq('is_admin',false)),
    cnt(()=>c.from('results').select('id',{count:'exact',head:true})),
    cnt(()=>c.from('results').select('id',{count:'exact',head:true}).gte('attempted_at',iso)),
    cnt(()=>c.from('written_submissions').select('id',{count:'exact',head:true}).eq('status','submitted')),
    cnt(()=>c.from('live_classes').select('id',{count:'exact',head:true}).eq('status','live')),
-   cnt(()=>c.from('announcements').select('id',{count:'exact',head:true}))
+   cnt(()=>c.from('announcements').select('id',{count:'exact',head:true})),
+   cnt(()=>c.from('task_completions').select('id',{count:'exact',head:true}).eq('status','pending'))
   ]);
-  return {students,attempts,todayN,cqWait,live,ann};
+  return {students,attempts,todayN,cqWait,live,ann,tasks};
  }
- const QUICK=[['🛠️','Admin dashboard','adminBtn'],['🧩','Add MCQ exam','adminGoMcqAdd'],['✍️','Add CQ exam','adminGoWritten'],['📎','Materials','adminGoMaterials'],['🖼️','Home slider','adminGoSlider'],['🧰','Exam data manager','adminGoExamDataManager'],['📊','MCQ results','adminGoMcqHistory'],['📝','CQ results','adminGoCqHistory'],['📚','Study monitor','adminGoStudyMonitor'],['🏆','Leaderboard','adminGoLeaderboard'],['📢','Announcements','navAnnounceBtn'],['🔴','Live class','drawerLiveClass']];
  async function adminProfile(host){
   host.classList.add('is-admin-profile');
   let box=$('profExtras');
@@ -10507,31 +10766,88 @@ html.submit-in-view #qpBtn{opacity:0!important;pointer-events:none!important;tra
   box.querySelectorAll('.ad-q').forEach(b=>b.addEventListener('click',()=>{const t=$(b.dataset.t);if(t)t.click();}));
   const s=await adminStats();
   const tl=$('adTiles');if(!tl||!s)return;
-  tl.innerHTML=tile('🎓',s.students,'Students','#7c5cff')+tile('📝',s.attempts,'MCQ attempts','#16a34a')+tile('⚡',s.todayN,'Attempts today','#f97316')+tile('✍️',s.cqWait,'CQ to grade','#ef4444')+tile('🔴',s.live,'Live now','#e11d48')+tile('📢',s.ann,'Announcements','#c9a227');
+  tl.innerHTML=tile('🎓',s.students,'Students','#7c5cff')+tile('📝',s.attempts,'MCQ attempts','#16a34a')+tile('⚡',s.todayN,'Attempts today','#f97316')+tile('✍️',s.cqWait,'CQ to grade','#ef4444')+tile('🎯',s.tasks,'Tasks to approve','#0ea5e9')+tile('🔴',s.live,'Live now','#e11d48');
+ }
+ let accInit=false;
+ function initAcc(root){
+  (root||document).querySelectorAll('.profile-card').forEach(c=>{
+   if(c.dataset.acc)return;
+   if(c.querySelector('#profileResults,#profileWrittenResults,#adminUserResults,#adminUserWritten')){
+    c.dataset.acc='1';c.classList.add('px-acc');
+    const h=c.querySelector('h3');if(!h)return;
+    h.setAttribute('role','button');h.setAttribute('tabindex','0');
+    const tog=()=>{c.classList.toggle('open');};
+    h.addEventListener('click',tog);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();}});
+   }
+  });
+ }
+ function adornHead(){
+  const act=document.querySelector('#screen-profile .profile-edit-actions');if(!act||act.dataset.v50)return;act.dataset.v50='1';
+  const sr=document.createElement('button');sr.type='button';sr.className='btn btn-ghost';sr.id='pfStudyRec';sr.textContent='📅 Study Record';
+  sr.addEventListener('click',()=>{const b=document.querySelector('[data-study-page] [data-go="record"]');if(b)b.click();else{try{toast('Study Record is not available right now','info',2500);}catch(e){}}});
+  const rc=document.createElement('button');rc.type='button';rc.className='btn btn-ghost';rc.id='pfRecovery';rc.textContent='🔐 Account Recovery';
+  rc.addEventListener('click',openRecovery);
+  const lo=$('btnLogout');if(lo)act.insertBefore(sr,lo);else act.appendChild(sr);
+  if(lo)act.insertBefore(rc,lo);else act.appendChild(rc);
+ }
+ function openRecovery(){
+  let pg=$('screen-recovery');
+  if(!pg){
+   pg=document.createElement('section');pg.id='screen-recovery';pg.hidden=true;
+   pg.innerHTML='<button class="back-btn" id="backFromRecovery" type="button">← Back to Profile</button><div class="lede level-lede"><span class="lvl-ic">🔐</span><div><h2>Account Recovery</h2><p>Set a secret question so you can reset your password if you ever forget it.</p></div></div><div id="recoveryHost"></div>';
+   const prof=$('screen-profile');prof.parentNode.insertBefore(pg,prof.nextSibling);
+   $('backFromRecovery').addEventListener('click',()=>{if(typeof showProfile==='function')showProfile();else{pg.hidden=true;$('screen-profile').hidden=false;}});
+  }
+  const card=$('recoveryCard');if(card)$('recoveryHost').appendChild(card);
+  if(typeof hideAllScreens==='function')hideAllScreens();
+  document.querySelectorAll('.wrap > section').forEach(s=>{s.hidden=true;});
+  pg.hidden=false;if($('topSub'))$('topSub').textContent='Account Recovery';
+  try{pushScreen('recovery',{});}catch(e){}
+  try{(document.scrollingElement||document.body).scrollTo({top:0});document.body.scrollTo({top:0});}catch(e){}
  }
  async function profileExtras(){
   const host=$('screen-profile');if(!host||!me())return;
+  adornHead();initAcc(host);
   if(me().is_admin){await adminProfile(host);return;}
   host.classList.remove('is-admin-profile');
-  const rows=await myResults(true),a=analyse(rows),lv=xpLevel(a.points);
+  const uid=myId();
   let box=$('profExtras');
   if(!box){box=document.createElement('div');box.id='profExtras';const st=host.querySelector('.profile-stats');if(st&&st.parentNode)st.parentNode.insertBefore(box,st.nextSibling);else host.appendChild(box);}
-  const sub=a.subs.length?a.subs.map(s=>{const c=s.avg>=75?'#16a34a':s.avg>=50?'#eab308':'#ef4444';return '<div class="px-sub"><div class="px-sub-h"><b>'+esc(plain(s.key))+'</b><span>'+s.avg+'% · '+s.n+' exam'+(s.n===1?'':'s')+'</span></div><div class="px-bar"><i style="width:'+Math.max(4,s.avg)+'%;background:'+c+'"></i></div></div>';}).join(''):'<div class="px-empty">Take an exam to see your subject strength here.</div>';
-  const badges=BADGES.map(b=>{const on=b[3](a);return '<div class="px-badge'+(on?' on':'')+'" title="'+esc(b[2])+'"><i>'+(on?b[0]:'🔒')+'</i><b>'+b[1]+'</b><span>'+b[2]+'</span></div>';}).join('');
-  box.innerHTML=
-   '<div class="profile-card px-level"><div class="px-level-top"><div class="px-ring" style="--p:'+lv.pct+'"><b>'+(lv.i+1)+'</b></div><div><span class="hx-eyebrow">Your points</span><h3>'+a.points+' points · '+lv.name+'</h3><p>'+(lv.hi?(lv.hi-a.points)+' more points to reach '+LEVELS[lv.i+1][1]:'Top level reached!')+'</p></div></div><div class="px-bar big"><i style="width:'+Math.max(3,lv.pct)+'%"></i></div>'
-   +'<div class="px-rule">How you earn: <b>+'+PT_EXAM+'</b> for every exam you attend · <b>+'+PT_CORRECT+'</b> for every correct answer</div>'
-   +'<div class="px-cw"><div class="ok"><b>'+a.correct+'</b><span>✔ Correct answers</span></div><div class="bad"><b>'+a.wrong+'</b><span>✘ Incorrect answers</span></div></div>'
-   +'<div class="px-minis"><div><b>'+a.total+'</b><span>📝 exams ('+a.mcq+' MCQ · '+a.cq+' CQ)</span></div><div><b>'+a.streak+'</b><span>🔥 day streak</span></div><div><b>'+a.best+'%</b><span>🏆 best MCQ score</span></div></div></div>'
-   +'<div class="profile-card"><h3>🏅 Achievements</h3><div class="px-badges">'+badges+'</div></div>'
-   +'<div class="profile-card"><h3>🗓️ Study activity</h3><p class="card-hint">Last 12 weeks — each square is one day</p>'+heat(a)+'<div class="px-legend"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div></div>'
-   +'<div class="profile-card"><h3>📊 Subject strength</h3>'+sub+'</div>';
+  const d=await loadUser(uid,true);
+  renderProfile(box,d,{});fillTasks(d,uid,false);
  }
  (function(){
   const h=$('screen-profile');if(!h)return;
   new MutationObserver(()=>{if(!h.hidden)profileExtras();}).observe(h,{attributes:true,attributeFilter:['hidden']});
  })();
 
+ /* ---- admin looks at a student's full profile ---- */
+ async function adminUserExtras(uid){
+  const host=$('screen-admin-user');if(!host)return;
+  initAcc(host);
+  let box=$('adminUserExtras');
+  if(!box){box=document.createElement('div');box.id='adminUserExtras';box.className='px-extras';const st=host.querySelector('.profile-stats');if(st&&st.parentNode)st.parentNode.insertBefore(box,st.nextSibling);else host.appendChild(box);}
+  box.innerHTML='<div class="profile-card"><div class="hx-tile skel" style="height:140px"></div></div>';
+  const d=await loadUser(uid,true);
+  let name='';try{name=($('adminUserUsername')||{}).textContent||'';}catch(e){}
+  renderProfile(box,d,{admin:true,name:name});
+  /* the slot id is reused: make sure only this page's slot is filled */
+  const slot=box.querySelector('#tkSlot');if(slot)slot.id='tkSlotAdmin';
+  const prev=$('tkSlot');
+  const tks=await (async()=>{try{const r=await sb().from('tasks').select('id,title,points').order('created_at',{ascending:false}).limit(200);return r.data||[];}catch(e){return [];}})();
+  const byId={};tks.forEach(t=>{byId[t.id]=t;});
+  const rows=(d.done||[]).map(c=>{const t=byId[c.task_id]||{};return '<div class="tk-row'+(c.status==='approved'?' done':'')+'"><div class="tk-main"><b>'+esc(t.title||'Task')+'</b><div class="tk-meta"><span class="tk-pts">'+(Number(c.points)||0)+' pts</span></div></div><div class="tk-act"><span class="tk-st '+(c.status==='approved'?'ok':c.status==='pending'?'wait':'bad')+'">'+esc(c.status)+'</span></div></div>';}).join('');
+  const s2=box.querySelector('#tkSlotAdmin');
+  if(s2)s2.innerHTML='<div class="profile-card"><h3>🎯 Tasks of this student</h3>'+(rows||'<div class="px-empty">No task activity yet.</div>')+'<div style="margin-top:12px"><button type="button" class="btn btn-primary" id="pxAssign">➕ Assign a task to this student</button></div></div>';
+  const ab=$('pxAssign');if(ab)ab.addEventListener('click',()=>{if(window.drTasksAdmin)window.drTasksAdmin.open({userId:uid,name:name});});
+ }
+ (function(){
+  const orig=window.showAdminUserProfile;
+  if(typeof orig==='function'&&!orig.__v50){
+   const w=async function(uid){const r=await orig.apply(this,arguments);try{adminUserExtras(uid);}catch(e){}return r;};
+   w.__v50=1;window.showAdminUserProfile=w;
+  }
+ })();
  /* ================= 6. exam: question palette ================= */
  function buildPalette(){
   if($('qpBtn'))return;
@@ -10648,8 +10964,143 @@ html.submit-in-view #qpBtn{opacity:0!important;pointer-events:none!important;tra
   new IntersectionObserver(es=>{es.forEach(e=>{document.documentElement.classList.toggle('submit-in-view',e.isIntersecting);});},{threshold:.01}).observe(sbn);
  })();
 
+
+ /* ================= 9. admin: tasks & points ================= */
+ function openPage(id,title){
+  if(typeof hideAllScreens==='function')hideAllScreens();
+  document.querySelectorAll('.wrap > section').forEach(s=>{s.hidden=true;});
+  const pg=$(id);if(pg)pg.hidden=false;if($('topSub')&&title)$('topSub').textContent=title;
+  try{document.body.scrollTo({top:0});(document.scrollingElement||document.body).scrollTo({top:0});}catch(e){}
+ }
+ const backDash=()=>{if(typeof showAdminDashboard==='function')showAdminDashboard();else openPage('screen-admin','Admin Dashboard');};
+ let TK={students:[],tasks:[],comps:[]};
+ function note2(m,t){try{toast(m,t||'info',3200);}catch(e){alert(m);}}
+ function buildTasksPage(){
+  if($('screen-admin-tasks'))return;
+  const sec=document.createElement('section');sec.id='screen-admin-tasks';sec.hidden=true;
+  sec.innerHTML='<button class="back-btn" id="backFromAdminTasks" type="button">← Back to Admin Dashboard</button><div class="admin-head"><div><span class="admin-badge">🎯 TASKS &amp; POINTS</span><h2>Tasks &amp; Points</h2><p>Give your students tasks. When a student completes one, the points are added to their profile.</p></div></div><div id="adminTasksContent"></div>';
+  const ref=$('screen-admin-slider')||$('screen-admin');ref.parentNode.insertBefore(sec,ref);
+  $('backFromAdminTasks').addEventListener('click',backDash);
+  $('adminTasksContent').innerHTML=
+   '<div class="profile-card admin-card" id="tkForm"><h3>➕ New task</h3>'
+   +'<div class="mat-admin-form"><label class="wide">Task title<input id="tkTitle" maxlength="120" placeholder="e.g. Solve 20 ICT MCQs today"></label>'
+   +'<label class="wide">Details (optional)<textarea id="tkDesc" rows="3" maxlength="600" placeholder="Explain what the student has to do"></textarea></label>'
+   +'<label>Points to give<input id="tkPoints" type="number" min="0" max="10000" value="20"></label>'
+   +'<label>Due date (optional)<input id="tkDue" type="date"></label>'
+   +'<label>Who gets this task?<select id="tkWho"><option value="all">Every student</option><option value="one">One particular student</option></select></label>'
+   +'<label id="tkStuWrap" hidden>Student<select id="tkStu"></select></label>'
+   +'<label class="wide tk-check"><input id="tkAppr" type="checkbox" checked> <span>I will approve each completion (recommended). Untick to give the points instantly when the student taps “Mark as done”.</span></label></div>'
+   +'<button class="btn btn-primary" id="tkCreate" type="button">➕ Create task</button></div>'
+   +'<div class="profile-card admin-card"><h3>⏳ Waiting for your approval <span class="pending-count" id="tkPendCount">0</span></h3><div id="tkPending"></div></div>'
+   +'<div class="profile-card admin-card"><h3>📋 All tasks</h3><div id="tkList"></div></div>';
+  $('tkWho').addEventListener('change',()=>{$('tkStuWrap').hidden=$('tkWho').value!=='one';});
+  $('tkCreate').addEventListener('click',createTask);
+ }
+ async function loadTasksAdmin(){
+  const c=sb();if(!c)return;
+  try{
+   const [st,tk,cp]=await Promise.all([
+    c.from('profiles').select('user_id,username').eq('is_admin',false).order('username',{ascending:true}).limit(1000),
+    c.from('tasks').select('*').order('created_at',{ascending:false}).limit(300),
+    c.from('task_completions').select('*').order('requested_at',{ascending:false}).limit(1000)
+   ]);
+   if(tk.error)throw tk.error;
+   TK.students=st.data||[];TK.tasks=tk.data||[];TK.comps=(cp.data||[]);
+  }catch(e){
+   const m=String(e&&e.message||e);const box=$('tkList');
+   if(box)box.innerHTML='<div class="mat-admin-empty">'+esc(/relation|does not exist|schema cache/i.test(m)?'Run setup-v50.sql in Supabase first (tasks tables are missing).':'Could not load tasks: '+m)+'</div>';
+   return;
+  }
+  const sel=$('tkStu');if(sel){const cur=sel.value;sel.innerHTML=TK.students.map(s=>'<option value="'+esc(s.user_id)+'">'+esc(s.username||'Student')+'</option>').join('');if(cur)sel.value=cur;}
+  drawTasks();
+ }
+ function nameOfUser(uid){const s=TK.students.find(x=>x.user_id===uid);return s?s.username:'Student';}
+ function drawTasks(){
+  const byId={};TK.tasks.forEach(t=>{byId[t.id]=t;});
+  const pend=TK.comps.filter(c=>c.status==='pending');
+  $('tkPendCount').textContent=pend.length;
+  const pb=$('tkPending');pb.innerHTML='';
+  if(!pend.length)pb.innerHTML='<div class="mat-admin-empty">Nothing waiting for approval.</div>';
+  pend.forEach(c=>{
+   const t=byId[c.task_id]||{title:'Task',points:0};
+   const row=document.createElement('div');row.className='tk-row';
+   row.innerHTML='<div class="tk-main"><b>'+esc(c.username||nameOfUser(c.user_id))+'</b><p>finished: '+esc(t.title)+'</p><div class="tk-meta"><span class="tk-pts">+'+(Number(t.points)||0)+' points</span><span class="tk-appr">'+esc(fmtDate(c.requested_at))+'</span></div></div><div class="tk-act"><button type="button" class="btn btn-primary" data-a="ok">✔ Approve</button><button type="button" class="btn btn-ghost" data-a="no">✘ Reject</button></div>';
+   row.querySelector('[data-a=ok]').addEventListener('click',()=>decide(c,t,true));
+   row.querySelector('[data-a=no]').addEventListener('click',()=>decide(c,t,false));
+   pb.appendChild(row);
+  });
+  const lb=$('tkList');lb.innerHTML='';
+  if(!TK.tasks.length){lb.innerHTML='<div class="mat-admin-empty">No tasks yet. Create the first one above.</div>';return;}
+  TK.tasks.forEach(t=>{
+   const cs=TK.comps.filter(c=>c.task_id===t.id),ok=cs.filter(c=>c.status==='approved').length,wt=cs.filter(c=>c.status==='pending').length;
+   const row=document.createElement('div');row.className='tk-row'+(t.active===false?' off':'');
+   row.innerHTML='<div class="tk-main"><b>'+esc(t.title)+'</b>'+(t.description?'<p>'+esc(t.description)+'</p>':'')+'<div class="tk-meta"><span class="tk-pts">+'+(Number(t.points)||0)+' pts</span><span class="tk-appr">'+(t.target_user?'👤 '+esc(nameOfUser(t.target_user)):'👥 Every student')+'</span><span class="tk-appr">'+ok+' done'+(wt?' · '+wt+' waiting':'')+'</span>'+(t.due_at?'<span class="tk-due">Due '+esc(fmtDate(t.due_at))+'</span>':'')+(t.active===false?'<span class="tk-st bad">paused</span>':'')+'</div></div><div class="tk-act"><button type="button" class="btn btn-ghost" data-a="tg">'+(t.active===false?'▶ Resume':'⏸ Pause')+'</button><button type="button" class="btn btn-ghost danger" data-a="del">🗑 Delete</button></div>';
+   row.querySelector('[data-a=tg]').addEventListener('click',async()=>{const r=await sb().from('tasks').update({active:t.active===false}).eq('id',t.id);if(r.error){note2('Could not update: '+r.error.message,'error');return;}loadTasksAdmin();});
+   row.querySelector('[data-a=del]').addEventListener('click',async()=>{const ok=await customConfirm('Delete this task? Points already given stay with the students.',{okText:'Delete',cancelText:'Keep',icon:'🗑️'});if(!ok)return;const r=await sb().from('tasks').delete().eq('id',t.id);if(r.error){note2('Could not delete: '+r.error.message,'error');return;}loadTasksAdmin();});
+   lb.appendChild(row);
+  });
+ }
+ async function decide(c,t,approve){
+  const r=await sb().from('task_completions').update({status:approve?'approved':'rejected',points:approve?(Number(t.points)||0):0,decided_at:new Date().toISOString()}).eq('id',c.id);
+  if(r.error){note2('Could not save: '+r.error.message,'error');return;}
+  Object.keys(DATA).forEach(k=>{DATA[k].at=0;});
+  note2(approve?'✅ Approved — points added to the student':'Rejected','success');loadTasksAdmin();
+ }
+ async function createTask(){
+  const title=$('tkTitle').value.trim(),pts=Math.max(0,Math.min(10000,Number($('tkPoints').value)||0));
+  if(!title){note2('Write the task title.','warning');return;}
+  const who=$('tkWho').value,target=who==='one'?$('tkStu').value:null;
+  if(who==='one'&&!target){note2('Choose a student.','warning');return;}
+  const row={title,description:$('tkDesc').value.trim(),points:pts,target_user:target||null,needs_approval:$('tkAppr').checked,active:true};
+  if($('tkDue').value)row.due_at=new Date($('tkDue').value+'T23:59:00').toISOString();
+  const b=$('tkCreate');b.disabled=true;
+  const r=await sb().from('tasks').insert(row);b.disabled=false;
+  if(r.error){const m=r.error.message||'';note2(/relation|does not exist|schema cache/i.test(m)?'Run setup-v50.sql in Supabase first.':'Could not create: '+m,'error');return;}
+  $('tkTitle').value='';$('tkDesc').value='';note2('✅ Task created'+(target?' for '+nameOfUser(target):' for every student'),'success');loadTasksAdmin();
+ }
+ window.drTasksAdmin={open:function(o){
+  buildTasksPage();openPage('screen-admin-tasks','Tasks & Points');
+  loadTasksAdmin().then(()=>{if(o&&o.userId){$('tkWho').value='one';$('tkStuWrap').hidden=false;const sel=$('tkStu');if(sel){if(![...sel.options].some(x=>x.value===o.userId)){const op=document.createElement('option');op.value=o.userId;op.textContent=o.name||'Student';sel.appendChild(op);}sel.value=o.userId;}$('tkTitle').focus();}});
+ }};
+
+ /* ================= 10. admin dashboard: premium control center ================= */
+ function buildAdminDash(){
+  const host=$('screen-admin');if(!host||host.dataset.v50)return;host.dataset.v50='1';
+  const grid=host.querySelector('.admin-actions-grid');const card=grid&&grid.closest('.profile-card');if(!card)return;
+  const mkProxy=(id,ic,title,desc,fn)=>{const b=document.createElement('button');b.className='admin-action-card';b.id=id;b.type='button';b.innerHTML=ic+'<span>'+title+'</span><small>'+desc+'</small>';b.addEventListener('click',fn);return b;};
+  const tasksBtn=mkProxy('adminGoTasks','🎯','Tasks & Points','Give tasks to everyone or one student',()=>window.drTasksAdmin.open());
+  const stuBtn=mkProxy('adminGoStudents','👥','All Students','Open any student’s full profile',()=>{const b=$('adminStatUsers');if(b)b.click();});
+  const annBtn=mkProxy('adminGoAnnounce','📢','Announcements','Post news and read student comments',()=>{const b=$('navAnnounceBtn');if(b)b.click();});
+  const liveBtn=mkProxy('adminGoLive','🔴','Live Class','Start or manage a live class',()=>{const b=$('drawerLiveClass');if(b)b.click();});
+  const E={};['adminGoSubjects','adminGoWritten','adminGoMaterials','adminGoMcqAdd','adminGoSlider','adminGoMcqHistory','adminGoCqHistory','adminGoExamDataManager','adminGoLeaderboard','adminGoStudyMonitor'].forEach(id=>{E[id]=$(id);});
+  E.adminGoTasks=tasksBtn;E.adminGoStudents=stuBtn;E.adminGoAnnounce=annBtn;E.adminGoLive=liveBtn;
+  const G=[['📝 Exams','Create and manage exams','#6366f1','#8b5cf6',['adminGoMcqAdd','adminGoWritten','adminGoSubjects','adminGoExamDataManager']],
+           ['📊 Results','Marks, history and rankings','#0ea5e9','#06b6d4',['adminGoMcqHistory','adminGoCqHistory','adminGoLeaderboard']],
+           ['🎬 Content & live','Materials, slider, news and classes','#f97316','#f59e0b',['adminGoMaterials','adminGoSlider','adminGoAnnounce','adminGoLive']],
+           ['👥 Students','People, study and tasks','#ec4899','#f43f5e',['adminGoStudents','adminGoStudyMonitor','adminGoTasks']]];
+  card.className='ad-center';card.innerHTML='<div class="ad-center-head"><div><h3>Control center</h3><p>Everything you manage, in one place.</p></div><input type="search" id="adFind" placeholder="🔎 Find a tool…" aria-label="Find a tool"></div>';
+  G.forEach(g=>{
+   const sec=document.createElement('div');sec.className='ad-group';sec.style.setProperty('--ga',g[2]);sec.style.setProperty('--gb',g[3]);
+   sec.innerHTML='<div class="ad-group-h"><b>'+g[0]+'</b><span>'+g[1]+'</span></div><div class="ad-cards"></div>';
+   const holder=sec.querySelector('.ad-cards');
+   g[4].forEach(id=>{
+    const b=E[id];if(!b)return;
+    const sp=b.querySelector('span'),sm=b.querySelector('small');
+    let emoji='';[].slice.call(b.childNodes).some(n=>{if(n.nodeType===3&&n.textContent.trim()){emoji=n.textContent.trim();return true;}return false;});
+    const title=sp?sp.textContent:id,desc=sm?sm.textContent:'';
+    b.className='admin-action-card ac-card';b.innerHTML='<i class="ac-ic">'+emoji+'</i><span>'+esc(title)+'</span><small>'+esc(desc)+'</small><b class="ac-go">→</b>';
+    holder.appendChild(b);
+   });
+   card.appendChild(sec);
+  });
+  [tasksBtn,stuBtn,annBtn,liveBtn].forEach(b=>{if(!b.classList.contains('ac-card')){const sp=b.querySelector('span'),sm=b.querySelector('small');const em=b.firstChild.textContent.trim();b.className='admin-action-card ac-card';b.innerHTML='<i class="ac-ic">'+em+'</i><span>'+esc(sp.textContent)+'</span><small>'+esc(sm.textContent)+'</small><b class="ac-go">→</b>';}});
+  const stats=host.querySelector('.admin-stats');if(stats&&stats.parentNode)stats.parentNode.insertBefore(card,stats.nextSibling);
+  $('adFind').addEventListener('input',()=>{const q=$('adFind').value.trim().toLowerCase();card.querySelectorAll('.ad-group').forEach(g=>{let any=false;g.querySelectorAll('.ac-card').forEach(c=>{const hit=!q||c.textContent.toLowerCase().indexOf(q)>-1;c.style.display=hit?'':'none';if(hit)any=true;});g.style.display=any?'':'none';});});
+  /* tidy up the stat tiles */
+  host.querySelectorAll('.admin-stat').forEach((s,i)=>{s.style.setProperty('--sc',['#6366f1','#0ea5e9','#16a34a','#ef4444','#f59e0b','#64748b'][i%6]);});
+ }
  /* ================= boot ================= */
- function boot(){buildHome();onScroll();buildPalette();wrapStart();}
+ function boot(){buildHome();onScroll();buildPalette();wrapStart();buildTasksPage();buildAdminDash();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
