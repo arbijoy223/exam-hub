@@ -3572,7 +3572,7 @@ function hideAllScreens(){
   document.querySelectorAll("[data-study-page]").forEach(function(s){ s.hidden = true; });
   document.querySelectorAll("[data-extra-page]").forEach(function(s){ s.hidden = true; });
   if($("screen-admin-study")) $("screen-admin-study").hidden = true;
-  ["screen-recovery","screen-admin-tasks","screen-level","screen-admin-slider","screen-admin-mcq-add","screen-admin-materials","screen-admin-mcq-history","screen-admin-cq-history","screen-admin-exam-data","screen-live-class"].forEach(id=>{if($(id))$(id).hidden=true;});
+  ["screen-assignments","screen-recovery","screen-admin-tasks","screen-level","screen-admin-slider","screen-admin-mcq-add","screen-admin-materials","screen-admin-mcq-history","screen-admin-cq-history","screen-admin-exam-data","screen-live-class"].forEach(id=>{if($(id))$(id).hidden=true;});
   if($("screen-profile")) $("screen-profile").hidden = true;
   if($("screen-admin")) $("screen-admin").hidden = true;
   if($("screen-messages")) $("screen-messages").hidden = true;
@@ -5860,7 +5860,7 @@ setTimeout(()=>{
 @media(max-width:600px){.chat-thread{padding:10px;max-height:55vh}.chat-bubble{max-width:90%;font-size:14px}.chat-compose{gap:6px}.chat-compose button{padding:10px}}
 </style>
 
-<script>window.EXAMHUB_LIVECLASS_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-class';window.EXAMHUB_LIVECONTROL_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/swift-endpoint';</script>
+<script>window.EXAMHUB_LIVECLASS_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-class';window.EXAMHUB_LIVECONTROL_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-control';</script>
 <script>
 (function(){
  const $=id=>document.getElementById(id);
@@ -6270,6 +6270,7 @@ setTimeout(()=>{
         }catch(e){if(/blocked/i.test(e.message))throw e;console.debug('live-control not available:',e.message);}
       }
       activeClass=id;await connectRoom(data,teacher);
+      if(!teacher){try{window.__drLiveJoined&&window.__drLiveJoined(id);}catch(e){}}
     }catch(e){
       try{if(room){leaving=true;await room.disconnect();}}catch(_){}room=null;
       alert('Live Class: '+e.message);showList();
@@ -9970,6 +9971,10 @@ html:is([data-accent="green"],[data-accent="purple"],[data-accent="teal"],[data-
 
 
 
+
+
+
+
 <style id="v50-premium">
 /* =====================================================================
    v50 · premium study-platform layer
@@ -10346,6 +10351,123 @@ html:root:root body .ac-card:active{transform:translateY(-2px) scale(.99)}
 .ac-card:hover .ac-go{opacity:1;transform:none}
 html:root:root body #screen-admin .admin-card{border-radius:28px!important}
 
+/* =====================================================================
+   v50c · pastel course cards, circular slider, assignments, inbox, drawer
+   ===================================================================== */
+/* ---------- home course cards: soft subject-card colours, smaller ---------- */
+.hs-grid{gap:12px}
+html:root:root body .hs-card{padding:14px 14px 12px;border-radius:22px;color:var(--dr-pastel-ink,#1a1830);background:var(--pc,var(--dr-p3,#e2dcf7));box-shadow:0 14px 26px -22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6);border:1px solid color-mix(in srgb,var(--dr-line,#e2d4b4) 70%,transparent)}
+html:root:root body .hs-card:nth-child(1){--pc:var(--dr-p3,#e2dcf7)}html:root:root body .hs-card:nth-child(2){--pc:var(--dr-p5,#d3e4fa)}html:root:root body .hs-card:nth-child(3){--pc:var(--dr-p2,#fbe3d3)}html:root:root body .hs-card:nth-child(4){--pc:var(--dr-p6,#fcdbe8)}
+html:root:root body .hs-card:hover{transform:translateY(-5px);box-shadow:0 22px 34px -22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7)}
+html:root:root body .hs-card .hs-orb{background:radial-gradient(circle,rgba(255,255,255,.7),rgba(255,255,255,0) 70%);width:96px;height:96px;right:-26px;top:-26px}
+html:root:root body .hs-card:after{background:rgba(255,255,255,.28);width:80px;height:80px;left:-18px;bottom:-34px}
+html:root:root body .hs-card i{width:36px;height:36px;border-radius:12px;font-size:19px;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);backdrop-filter:none;box-shadow:0 8px 14px -8px rgba(0,0,0,.35)}
+html:root:root body .hs-card b{margin-top:10px;font-size:clamp(24px,4vw,30px);color:var(--dr-pastel-ink,#1a1830)!important;-webkit-text-fill-color:var(--dr-pastel-ink,#1a1830)!important;text-shadow:none}
+html:root:root body .hs-card .hs-l{margin-top:3px;font-size:12px;color:var(--dr-pastel-ink,#1a1830)!important;-webkit-text-fill-color:var(--dr-pastel-ink,#1a1830)!important;opacity:.8}
+
+/* ---------- slider: circular arc motion ---------- */
+html:root:root body #homeHeroCarousel .hero-slide{will-change:transform,opacity}
+html:root:root body #homeHeroCarousel .hero-slide.active{animation:none!important}
+html:root:root body #homeHeroCarousel .hero-track{overflow:hidden}
+
+/* ---------- navbar: assignment (red) + inbox ---------- */
+html:root:root body .account-area .account-btn.nav-assign{order:5;background:linear-gradient(135deg,#ef4444,#dc2626)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:transparent!important;box-shadow:0 12px 24px -10px rgba(239,68,68,.9)!important;position:relative;animation:asPulse 1.8s ease-in-out infinite}
+html:root:root body .account-area .account-btn.nav-assign *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html:root:root body .account-area .account-btn.nav-assign[hidden]{display:none!important}
+.nav-assign .as-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;font-size:11.5px;font-weight:900;background:#fff;color:#dc2626!important;-webkit-text-fill-color:#dc2626!important;margin-left:4px}
+@keyframes asPulse{0%,100%{box-shadow:0 12px 24px -10px rgba(239,68,68,.9),0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 12px 24px -10px rgba(239,68,68,.9),0 0 0 9px rgba(239,68,68,0)}}
+html:root:root body .account-area .account-btn.nav-inbox{order:5;position:relative;min-width:46px}
+html:root:root body .account-area .account-btn.nav-inbox[hidden]{display:none!important}
+.nav-inbox .in-count{position:absolute;top:-6px;right:-4px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;font-size:11px;font-weight:900;background:#ef4444;color:#fff!important;-webkit-text-fill-color:#fff!important;border:2px solid var(--dr-bg,#fff)}
+.nav-inbox.has-new .an-ic{display:inline-block;animation:ibShake 2.4s ease-in-out infinite;transform-origin:50% 0}
+@keyframes ibShake{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(14deg)}94%{transform:rotate(-12deg)}97%{transform:rotate(8deg)}}
+@media(min-width:701px) and (max-width:1099px){html:root:root body .account-area .account-btn.nav-assign,html:root:root body .account-area .account-btn.nav-inbox{order:6!important;flex:1 1 auto!important}}
+@media(max-width:700px){
+ html:root:root body .account-area .account-btn:not(#profileBtn){flex:1 1 72px!important;min-width:72px!important}
+ html:root:root body .account-area .account-btn.nav-inbox{flex:0 1 52px!important;min-width:52px!important}
+}
+.inbox-pop{position:fixed;z-index:100000;max-height:min(70vh,520px);overflow:hidden;display:flex;flex-direction:column;border-radius:24px;background:var(--dr-card,#fffbf2);color:var(--dr-ink,#1a1830);border:1px solid var(--dr-line,#e2d4b4);box-shadow:0 30px 70px -18px rgba(0,0,0,.5);animation:prFade .25s var(--pr-ease)}
+.inbox-pop[hidden]{display:none}
+.ib-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--dr-line,#e2d4b4)}
+.ib-head b{font-size:16px;font-weight:900}.ib-head button{all:unset;cursor:pointer;font-size:12.5px;font-weight:800;color:#5b43d6}
+.ib-list{overflow:auto;padding:8px}
+.ib-item{all:unset;box-sizing:border-box;display:flex;gap:12px;width:100%;padding:11px 12px;border-radius:16px;cursor:pointer;transition:background .2s}
+.ib-item:hover{background:rgba(124,92,255,.1)}.ib-item.new{background:rgba(124,92,255,.08)}
+.ib-item i{flex:0 0 38px;height:38px;display:grid;place-items:center;border-radius:13px;font-style:normal;font-size:19px;background:var(--dr-p3,#e2dcf7)}
+.ib-item b{display:block;font-size:13.5px;font-weight:850;color:var(--dr-ink,#1a1830)}.ib-item span{display:block;margin-top:1px;font-size:12.5px;color:var(--dr-muted,#5a5645)}.ib-item em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:700;opacity:.65}
+.ib-item.new b:after{content:"";display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:#ef4444}
+
+/* ---------- assignments (student) ---------- */
+.as-sum{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.as-sum h3{margin:0 0 4px!important}.as-sum p{margin:0}
+#asList{display:grid;gap:14px}
+.as-card{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;padding:18px 18px 16px;border-radius:24px;border:1px solid var(--dr-line,#e2d4b4);background:linear-gradient(160deg,var(--dr-card,#fff),color-mix(in srgb,var(--dr-card,#fff) 90%,#7c5cff 10%));transition:transform .3s var(--v50-ease),box-shadow .3s}
+.as-card:hover{transform:translateY(-4px);box-shadow:0 22px 34px -24px rgba(79,70,229,.7)}
+.as-card.new{border-color:rgba(239,68,68,.5);box-shadow:0 0 0 3px rgba(239,68,68,.1)}.as-card.ok{border-color:rgba(22,163,74,.5)}
+.as-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.as-top b{font-size:17px;font-weight:900;color:var(--dr-ink,#1a1830)}
+.as-card p{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--dr-muted,#5a5645);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.as-st{flex:0 0 auto;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:900}.as-st.new{background:#ef4444;color:#fff}.as-st.ok{background:#dcfce7;color:#14532d}.as-st.wait{background:#fef3c7;color:#78350f}.as-st.bad{background:#ffe4e6;color:#881337}
+.as-go{display:block;margin-top:10px;font-size:13px;font-weight:900;color:#5b43d6}
+#asModal{position:fixed;inset:0;z-index:99996;display:flex;align-items:flex-end;justify-content:center}
+.am-back{position:absolute;inset:0;background:rgba(10,10,32,.6);backdrop-filter:blur(5px);animation:prFade .25s}
+.am-panel{position:relative;width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;background:var(--dr-bg,#f6edd9);color:var(--dr-ink,#1a1830);box-shadow:0 -30px 70px -20px rgba(0,0,0,.6);animation:v50Sheet .4s var(--v50-ease)}
+@media(min-width:900px){#asModal{align-items:center}.am-panel{border-radius:28px}}
+.am-head{display:flex;justify-content:space-between;gap:12px;padding:20px 20px 10px}.am-head h3{margin:4px 0 8px;font-size:21px;font-weight:900}
+.am-x{all:unset;cursor:pointer;flex:0 0 36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(124,92,255,.16);font-weight:900}
+.am-body{padding:4px 20px 26px}
+.am-desc{padding:14px;border-radius:18px;background:var(--dr-card,#fff);border:1px solid var(--dr-line,#e2d4b4);font-size:15px;line-height:1.65;white-space:normal}
+.am-body h4{margin:18px 0 8px;font-size:15px;font-weight:900}
+.am-file{display:block;cursor:pointer}.am-file input{position:absolute;opacity:0;width:1px;height:1px}
+.am-file span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;border:2px dashed rgba(124,92,255,.55);border-radius:18px;font-weight:900;background:rgba(124,92,255,.07)}
+.am-prev{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.am-prev img{width:86px;height:86px;object-fit:cover;border-radius:14px;border:2px solid #fff;box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
+.am-body textarea{width:100%;margin:8px 0 12px;border-radius:14px;padding:12px;font:inherit;border:1.5px solid var(--dr-line,#d9dce6);background:var(--dr-card,#fff);color:var(--dr-ink,#1a1830);resize:vertical}
+.am-send{width:100%}
+.am-done{padding:14px;border-radius:16px;font-weight:800;margin-bottom:10px}.am-done.ok{background:#dcfce7;color:#14532d}.am-done.wait{background:#fef3c7;color:#78350f}.am-done.bad{background:#ffe4e6;color:#881337}
+.tk-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tk-thumbs img{width:92px;height:92px;object-fit:cover;border-radius:14px;border:2px solid #fff;box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
+.tk-note{font-style:italic}
+.tk-pickbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.tk-pickbar input{flex:1 1 160px;height:42px;padding:0 14px;border-radius:99px;border:1.5px solid var(--dr-line,#d9dce6);background:var(--dr-card,#fff);color:var(--dr-ink,#1a1830);font:inherit}.tk-pickbar .btn{min-height:40px;padding:0 14px;font-size:13px}
+.tk-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;max-height:260px;overflow:auto;padding:4px}
+.tk-pick{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:14px;border:1.5px solid var(--dr-line,#e2d4b4);background:var(--dr-card,#fff);cursor:pointer;font-size:13.5px;font-weight:700;transition:all .2s}.tk-pick.on{border-color:#7c3aed;background:rgba(124,92,255,.12)}.tk-pick input{width:18px;height:18px}
+.tk-ptsin{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}.tk-ptsin input{width:78px;height:38px;border-radius:10px;border:1.5px solid var(--dr-line,#d9dce6);padding:0 8px;background:var(--dr-card,#fff);color:var(--dr-ink,#1a1830)}
+.tk-sub .tk-main p{margin:3px 0 0}
+
+/* ---------- menu (3 dots): smooth premium drawer ---------- */
+html:root:root body .drawer-backdrop{background:rgba(10,10,32,0)!important;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);transition:background .5s ease,backdrop-filter .5s ease}
+html:root:root body .drawer-backdrop.open{background:rgba(10,10,32,.5)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+html:root:root body .side-drawer{width:min(340px,88vw)!important;border-radius:0 32px 32px 0!important;background:linear-gradient(180deg,var(--dr-card,#fffbf2),var(--dr-bg,#f6edd9))!important;box-shadow:40px 0 90px -24px rgba(0,0,0,.6)!important;transform:translateX(-112%)!important;transition:transform .65s cubic-bezier(.22,1.12,.36,1)!important;overflow:hidden auto}
+html:root:root body .side-drawer.open{transform:translateX(0)!important}
+html:root:root body .side-drawer .drawer-head{position:relative;padding:26px 20px 22px!important;margin:0 0 10px!important;border-radius:0 0 30px 0;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#db2777)!important;background-size:180% 180%;animation:lvShift 10s ease-in-out infinite;overflow:hidden;border:0!important}
+html:root:root body .side-drawer .drawer-head:before{content:"";position:absolute;right:-50px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 68%)}
+html:root:root body .side-drawer .drawer-head :is(strong,small){position:relative;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html:root:root body .side-drawer .drawer-head small{opacity:.85}
+html:root:root body .side-drawer .drawer-avatar{position:relative;width:56px!important;height:56px!important;border-radius:20px!important;font-size:24px!important;color:#fff!important;background:rgba(255,255,255,.22)!important;border:2px solid rgba(255,255,255,.7)!important;box-shadow:0 12px 24px -8px rgba(0,0,0,.4)}
+html:root:root body .side-drawer .drawer-close{position:absolute!important;right:14px;top:14px;width:38px;height:38px;border-radius:50%!important;background:rgba(255,255,255,.2)!important;color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;font-size:22px;transition:transform .45s var(--v50-ease),background .3s}
+html:root:root body .side-drawer .drawer-close:hover{transform:rotate(180deg) scale(1.08);background:rgba(255,255,255,.35)!important}
+html:root:root body .side-drawer .drawer-nav{display:grid;gap:6px;padding:6px 14px 14px}
+html:root:root body .side-drawer .drawer-nav button{display:flex!important;align-items:center;gap:13px;width:100%;padding:11px 14px!important;border-radius:18px!important;border:1px solid transparent!important;background:transparent!important;font-weight:800;font-size:15px;color:var(--dr-ink,#1a1830)!important;text-align:left;cursor:pointer;opacity:0;transform:translateX(-26px);transition:opacity .45s ease,transform .5s var(--v50-ease),background .25s,box-shadow .25s,border-color .25s}
+html:root:root body .side-drawer .drawer-nav button[hidden]{display:none!important}
+html:root:root body .side-drawer.open .drawer-nav button{opacity:1;transform:none;transition-delay:calc(var(--i,0)*50ms + 180ms),calc(var(--i,0)*50ms + 180ms),0s,0s,0s}
+html:root:root body .side-drawer .drawer-nav button>span:first-child{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:14px;font-size:19px;background:var(--dr-p3,#e2dcf7);transition:transform .4s var(--v50-ease),background .3s}
+html:root:root body .side-drawer .drawer-nav button:nth-child(3n+2)>span:first-child{background:var(--dr-p2,#fbe3d3)}html:root:root body .side-drawer .drawer-nav button:nth-child(3n)>span:first-child{background:var(--dr-p5,#d3e4fa)}html:root:root body .side-drawer .drawer-nav button:nth-child(4n)>span:first-child{background:var(--dr-p1,#c5e1de)}
+html:root:root body .side-drawer .drawer-nav button:hover{background:color-mix(in srgb,var(--dr-card,#fff) 70%,#7c5cff 30%)!important;border-color:rgba(124,92,255,.35)!important;box-shadow:0 14px 24px -18px rgba(79,70,229,.9);transform:translateX(6px)}
+html:root:root body .side-drawer .drawer-nav button:hover>span:first-child{transform:scale(1.12) rotate(-6deg)}
+html:root:root body .side-drawer .drawer-nav button .drawer-as-count{margin-left:auto;display:grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:99px;font-size:12px;font-weight:900;color:#fff!important;-webkit-text-fill-color:#fff!important;background:#ef4444}
+html:root:root body .side-drawer .drawer-foot{margin-top:6px;padding:14px 20px 22px;font-size:12.5px;font-weight:700;color:var(--dr-muted,#5a5645)!important;text-align:center}
+html:root:root body .side-drawer .drawer-foot span{display:block;opacity:.8;margin-top:2px}
+/* hamburger -> X */
+html:root:root body .menu-trigger>span{transition:transform .45s var(--v50-ease),opacity .25s,width .3s;transform-origin:center}
+html.drawer-open .menu-trigger>span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+html.drawer-open .menu-trigger>span:nth-child(2){opacity:0;transform:scaleX(.2)}
+html.drawer-open .menu-trigger>span:nth-child(3){width:24px!important;transform:translateY(-8px) rotate(-45deg)}
+/* drawer slides in from the right (where the menu button is) */
+html:root:root body .side-drawer{border-radius:32px 0 0 32px!important;transform:translateX(112%)!important;box-shadow:-40px 0 90px -24px rgba(0,0,0,.6)!important}
+html:root:root body .side-drawer.open{transform:translateX(0)!important}
+html:root:root body .side-drawer .drawer-head{border-radius:32px 0 30px 0}
+html:root:root body .side-drawer .drawer-nav button{transform:translateX(26px)}
+html:root:root body .side-drawer.open .drawer-nav button{transform:none}
+html:root:root body .side-drawer .drawer-nav button:hover{transform:translateX(-6px)}
+html:root:root body .side-drawer{padding:0!important}
+html:root:root body .side-drawer .drawer-head{margin:0 0 10px!important}
+
 </style>
 <script id="v50-premium-js">
 (function(){
@@ -10392,29 +10514,32 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
   const fresh=btn=>{const c=btn.cloneNode(true);btn.parentNode.replaceChild(c,btn);return c;};
   prev=fresh(prev);next=fresh(next);
   let dots=[];
-  if(dotBox){dotBox.innerHTML='';slides.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='hero-dot';b.setAttribute('aria-label','Slide '+(i+1));b.addEventListener('click',()=>{go(i,i>cur?1:-1);restart();});dotBox.appendChild(b);dots.push(b);});}
+  if(dotBox){dotBox.innerHTML='';slides.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='hero-dot';b.setAttribute('aria-label','Slide '+(i+1));dotBox.appendChild(b);dots.push(b);});}
   let cur=0,timer=null,paused=false,drag=null;
-  const EASE='cubic-bezier(.77,0,.18,1)',DUR=1100;
-  function place(i,x,anim){const s=slides[i].style;s.transition=anim?'transform '+DUR+'ms '+EASE:'none';s.transform='translate3d('+x+'%,0,0)';}
+  const EASE='cubic-bezier(.65,0,.2,1)',DUR=1200,ORG=6;           /* slides ride a big circle: pivot is 6 heights below the slider */
+  let ANG=18;
+  function geom(){const W=track.clientWidth||1,H=track.clientHeight||1,R=H*ORG;ANG=Math.asin(Math.min(.999,(W*1.08)/R))*180/Math.PI;}
+  geom();
+  slides.forEach(s=>{s.style.transformOrigin='50% '+(ORG*100)+'%';});
+  function place(i,off,anim){const s=slides[i].style;s.transition=anim?'transform '+DUR+'ms '+EASE+',opacity '+(DUR*.7)+'ms ease':'none';s.transform='rotate('+(off*ANG).toFixed(3)+'deg)';s.opacity=Math.abs(off)>1.04?'0':'1';}
   function mark(){slides.forEach((s,i)=>{s.classList.toggle('active',i===cur);});dots.forEach((d,i)=>d.classList.toggle('active',i===cur));}
   function runProgress(){prog.classList.remove('run');void prog.offsetWidth;if(n>1&&!reduce)prog.classList.add('run');}
-  slides.forEach((_,i)=>place(i,i===0?0:100,false));mark();
+  slides.forEach((_,i)=>place(i,i===0?0:1,false));mark();
+  window.addEventListener('resize',()=>{geom();slides.forEach((_,i)=>place(i,i===cur?0:1,false));});
   function go(k,dir){
    k=(k+n)%n;if(k===cur||n<2)return;dir=dir||1;
-   place(k,dir*100,false);void slides[k].offsetWidth;
-   place(cur,-dir*100,true);place(k,0,true);
-   const old=cur;cur=k;mark();runProgress();
-   setTimeout(()=>{slides.forEach((s,i)=>{if(i!==cur&&i!==old)place(i,100,false);});},DUR+50);
+   geom();place(k,dir,false);void slides[k].offsetWidth;
+   const old=cur;place(old,-dir,true);place(k,0,true);cur=k;mark();runProgress();
+   setTimeout(()=>{slides.forEach((_,i)=>{if(i!==cur&&i!==old)place(i,1,false);});},DUR+60);
   }
   function step(){if(root.hidden||document.hidden||paused||drag)return;go(cur+1,1);}
   function arm(){clearTimeout(timer);if(n>1)timer=setTimeout(function loop(){step();timer=setTimeout(loop,AUTOPLAY);window.__heroT=timer;},AUTOPLAY);window.__heroT=timer;}
   function restart(){arm();runProgress();}
+  if(dotBox){dots.forEach((b,i)=>{b.onclick=()=>{go(i,i>cur?1:-1);restart();};});}
   prev.addEventListener('click',()=>{go(cur-1,-1);restart();});
   next.addEventListener('click',()=>{go(cur+1,1);restart();});
-  /* pause on hover / focus */
   root.onmouseenter=()=>{paused=true;prog.classList.add('paused');};
   root.onmouseleave=()=>{paused=false;prog.classList.remove('paused');restart();};
-  /* swipe / drag */
   track.style.touchAction='pan-y';
   track.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest('button,a'))return;drag={x:e.clientX,y:e.clientY,w:track.clientWidth||1,dx:0,lock:null};};
   track.onpointermove=e=>{
@@ -10423,20 +10548,18 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
    if(drag.lock==='y'){drag=null;return;}
    if(drag.lock!=='x')return;
    try{track.setPointerCapture(e.pointerId);}catch(_){}
-   drag.dx=dx;const pct=dx/drag.w*100,nb=dx<0?(cur+1)%n:(cur-1+n)%n;
-   if(n>1){place(cur,pct,false);place(nb,(dx<0?100:-100)+pct,false);drag.nb=nb;}
+   drag.dx=dx;const off=dx/drag.w,nb=dx<0?(cur+1)%n:(cur-1+n)%n;
+   if(n>1){place(cur,off,false);place(nb,(dx<0?1:-1)+off,false);drag.nb=nb;}
   };
-  const end=e=>{
+  const end=()=>{
    if(!drag)return;const d=drag;drag=null;
    if(d.lock!=='x'||n<2)return;
-   const pct=d.dx/d.w*100;
-   if(Math.abs(d.dx)>60||Math.abs(pct)>18){
+   const off=d.dx/d.w;
+   if(Math.abs(d.dx)>60||Math.abs(off)>.18){
     const dir=d.dx<0?1:-1,k=d.nb;
-    slides[cur].style.transition='transform 520ms '+EASE;slides[k].style.transition='transform 520ms '+EASE;
-    slides[cur].style.transform='translate3d('+(-dir*100)+'%,0,0)';slides[k].style.transform='translate3d(0,0,0)';
-    cur=k;mark();runProgress();
-    setTimeout(()=>{slides.forEach((s,i)=>{if(i!==cur)place(i,100,false);});},560);
-   }else{place(cur,0,true);if(d.nb!=null)place(d.nb,d.dx<0?100:-100,true);}
+    place(cur,-dir,true);place(k,0,true);cur=k;mark();runProgress();
+    setTimeout(()=>{slides.forEach((_,i)=>{if(i!==cur)place(i,1,false);});},DUR+60);
+   }else{place(cur,0,true);if(d.nb!=null)place(d.nb,d.dx<0?1:-1,true);}
    restart();
   };
   track.onpointerup=end;track.onpointercancel=end;
@@ -10470,9 +10593,11 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
     if(r.error&&/answers/i.test(r.error.message||''))r=await sb().from('results').select(cols).eq('user_id',uid).order('attempted_at',{ascending:false}).limit(500);
     const w=await sb().from('written_submissions').select('id,status,score,submitted_at,exam_id').eq('user_id',uid).limit(500);
     const tc=await sb().from('task_completions').select('task_id,status,points,requested_at,decided_at').eq('user_id',uid).limit(500);
+    const lj=await sb().from('live_joins').select('class_id').eq('user_id',uid).limit(1000);
     d.rows=(!r.error&&Array.isArray(r.data))?r.data.filter(x=>x.status!=='cancelled'):[];
     d.cqRows=(!w.error&&Array.isArray(w.data))?w.data.filter(x=>x.status!=='cancelled'):[];
     d.done=(!tc.error&&Array.isArray(tc.data))?tc.data:[];
+    d.live=(!lj.error&&Array.isArray(lj.data))?lj.data:[];
     d.at=Date.now();
    }catch(e){}
    d.busy=null;return d;
@@ -10482,8 +10607,8 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
  const myId=()=>{const p=me();return p?p.user_id:null;};
  const isAdm=()=>!!(me()&&me().is_admin);
  function dayKey(d){const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
- /* Points:  +10 per exam attended (MCQ & CQ) · +2 per correct answer · −1 per incorrect answer · + CQ marks · + task points */
- const PT_EXAM=10,PT_CORRECT=2,PT_WRONG=1;
+ /* Points:  +10 per live class joined · +10 per exam attended (MCQ & CQ) · +2 per correct answer · −1 per incorrect answer · + CQ marks · + task points */
+ const PT_EXAM=10,PT_CORRECT=2,PT_WRONG=1,PT_LIVE=10;
  function analyse(d){
   const rows=d.rows||[],cqRows=d.cqRows||[],mcq=rows.length,cq=cqRows.length,total=mcq+cq;
   const avg=mcq?Math.round(rows.reduce((s,r)=>s+(Number(r.percent)||0),0)/mcq):0;
@@ -10498,11 +10623,12 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
   const best=rows.reduce((m,r)=>Math.max(m,Number(r.percent)||0),0);
   const cqMarks=cqRows.reduce((s,r)=>s+(r.status==='graded'?(Number(r.score)||0):0),0);
   const taskPts=(d.done||[]).filter(x=>x.status==='approved').reduce((s,x)=>s+(Number(x.points)||0),0);
-  const parts={exams:total*PT_EXAM,correct:correct*PT_CORRECT,wrong:wrong*PT_WRONG,cq:cqMarks,tasks:taskPts};
-  const raw=parts.exams+parts.correct-parts.wrong+parts.cq+parts.tasks;
+  const liveN=(d.live||[]).length;
+  const parts={exams:total*PT_EXAM,correct:correct*PT_CORRECT,wrong:wrong*PT_WRONG,cq:cqMarks,tasks:taskPts,live:liveN*PT_LIVE};
+  const raw=parts.exams+parts.correct-parts.wrong+parts.cq+parts.tasks+parts.live;
   const points=Math.max(0,Math.round(raw*10)/10);
   const ratio=total?Math.round(points/total*10)/10:0;
-  return {total,mcq,cq,avg,streak,days,subs,best,correct,wrong,questions,cqMarks,taskPts,parts,raw,points,ratio};
+  return {total,mcq,cq,avg,streak,days,subs,best,correct,wrong,questions,cqMarks,taskPts,liveN,parts,raw,points,ratio};
  }
  const LEVELS=[[0,'Beginner'],[50,'Learner'],[150,'Achiever'],[350,'Scholar'],[650,'Expert'],[1100,'Master'],[1800,'Legend']];
  function xpLevel(pts){let i=0;for(let k=0;k<LEVELS.length;k++)if(pts>=LEVELS[k][0])i=k;const lo=LEVELS[i][0],hi=LEVELS[i+1]?LEVELS[i+1][0]:null;return {i,name:LEVELS[i][1],lo,hi,pct:hi?Math.round((pts-lo)/(hi-lo)*100):100};}
@@ -10672,23 +10798,11 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
   return '<p class="card-hint">'+(tm+tc)+' exam'+((tm+tc)===1?'':'s')+' in the last 30 days — '+tm+' MCQ · '+tc+' CQ</p><div class="act-chart">'+bars+'</div><div class="act-legend"><span><i class="mcq"></i> MCQ</span><span><i class="cq"></i> CQ</span></div>';
  }
 
- /* ---- tasks (student) ---- */
- async function myTasks(){
-  try{const r=await sb().from('tasks').select('*').eq('active',true).order('created_at',{ascending:false}).limit(100);return (!r.error&&Array.isArray(r.data))?r.data:null;}catch(e){return null;}
+ /* ---- assignments summary on the student's own profile ---- */
+ function assignSummary(){
+  const n=(window.drAssign&&window.drAssign.pending())||0;
+  return '<div class="profile-card as-sum"><div><h3>📝 Assignments</h3><p class="card-hint">'+(n?('You have <b>'+n+'</b> new assignment'+(n===1?'':'s')+' from your teacher.'):'Work given by your teacher appears here. Complete it to earn points.')+'</p></div><button type="button" class="btn btn-primary" id="asOpenBtn">'+(n?'Open assignments ('+n+')':'Open assignments')+'</button></div>';
  }
- function tasksCard(tasks,d){
-  if(tasks===null)return '';
-  const done={};(d.done||[]).forEach(x=>{done[x.task_id]=x;});
-  const rows=tasks.map(t=>{
-   const c=done[t.id];let right='';
-   if(c){right=c.status==='approved'?'<span class="tk-st ok">✔ +'+(Number(c.points)||0)+' pts earned</span>':c.status==='pending'?'<span class="tk-st wait">⏳ Waiting for approval</span>':'<span class="tk-st bad">✘ Not approved</span>';}
-   else right='<button type="button" class="btn btn-primary tk-do" data-id="'+esc(t.id)+'">✔ Mark as done</button>';
-   const due=t.due_at?'<span class="tk-due">Due '+esc(fmtDate(t.due_at))+'</span>':'';
-   return '<div class="tk-row'+(c&&c.status==='approved'?' done':'')+'"><div class="tk-main"><b>'+esc(t.title)+'</b>'+(t.description?'<p>'+esc(t.description).replace(/\n/g,'<br>')+'</p>':'')+'<div class="tk-meta"><span class="tk-pts">+'+(Number(t.points)||0)+' points</span>'+due+(t.needs_approval?'<span class="tk-appr">teacher approves</span>':'')+'</div></div><div class="tk-act">'+right+'</div></div>';
-  }).join('');
-  return '<div class="profile-card" id="tkCard"><h3>🎯 Tasks from your teacher</h3>'+(rows||'<div class="px-empty">No tasks right now. New tasks from your teacher will appear here.</div>')+'</div>';
- }
-
  /* ---- shared renderer ---- */
  function renderProfile(box,d,opts){
   opts=opts||{};
@@ -10704,7 +10818,8 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
     +brk('Correct answers',signed(a.parts.correct),a.correct+' × '+PT_CORRECT,'pos')
     +brk('Incorrect answers',signed(-a.parts.wrong),a.wrong+' × '+PT_WRONG+' (negative)','neg')
     +brk('CQ marks',signed(a.parts.cq),'marks obtained','pos')
-    +brk('Task points',signed(a.parts.tasks),'approved tasks','pos')
+    +brk('Assignment points',signed(a.parts.tasks),'approved assignments','pos')
+    +brk('Live classes joined',signed(a.parts.live),a.liveN+' × '+PT_LIVE,'pos')
     +'<div class="px-brk tot"><span>Total points</span><em></em><b>'+a.points+'</b></div></div>'
    +'<button type="button" class="px-ratio-btn" id="pxRatioBtn">📐 Point ratio <b>'+a.ratio+'</b> <i>▾</i></button><div class="px-ratio-box" id="pxRatioBox" hidden>Total points ÷ total exams<br><b>'+a.points+' ÷ '+(a.total||0)+' = '+a.ratio+' points per exam</b></div>'
    +'<div class="px-cw"><div class="ok"><b>'+a.correct+'</b><span>✔ Correct answers</span></div><button type="button" class="bad px-wrong-btn" id="pxWrongBtn"><b>'+a.wrong+'</b><span>✘ Incorrect answers · tap to review</span></button></div>'
@@ -10722,23 +10837,17 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
   if(asAdmin){
    const tasks=await (async()=>{try{const r=await sb().from('tasks').select('id,title,points').order('created_at',{ascending:false}).limit(200);return r.data||[];}catch(e){return [];}})();
    const byId={};tasks.forEach(t=>{byId[t.id]=t;});
-   const rows=(d.done||[]).map(c=>{const t=byId[c.task_id]||{};return '<div class="tk-row'+(c.status==='approved'?' done':'')+'"><div class="tk-main"><b>'+esc(t.title||'Task')+'</b><div class="tk-meta"><span class="tk-pts">'+(Number(c.points)||0)+' pts</span></div></div><div class="tk-act"><span class="tk-st '+(c.status==='approved'?'ok':c.status==='pending'?'wait':'bad')+'">'+esc(c.status)+'</span></div></div>';}).join('');
-   slot.innerHTML='<div class="profile-card"><h3>🎯 Tasks of this student</h3>'+(rows||'<div class="px-empty">No task activity yet.</div>')+'<div style="margin-top:12px"><button type="button" class="btn btn-primary" id="pxAssign">➕ Assign a task to this student</button></div></div>';
-   const b=$('pxAssign');if(b)b.addEventListener('click',()=>{if(window.drTasksAdmin)window.drTasksAdmin.open({userId:uid});});
+   const rows=(d.done||[]).map(c=>{const t=byId[c.task_id]||{};return '<div class="tk-row'+(c.status==='approved'?' done':'')+'"><div class="tk-main"><b>'+esc(t.title||'Assignment')+'</b><div class="tk-meta"><span class="tk-pts">'+(Number(c.points)||0)+' pts</span></div></div><div class="tk-act"><span class="tk-st '+(c.status==='approved'?'ok':c.status==='pending'?'wait':'bad')+'">'+esc(c.status)+'</span></div></div>';}).join('');
+   slot.innerHTML='<div class="profile-card"><h3>📝 Assignments of this student</h3>'+(rows||'<div class="px-empty">No assignment activity yet.</div>')+'<div style="margin-top:12px"><button type="button" class="btn btn-primary" id="pxAssign">➕ Give an assignment to this student</button></div></div>';
+   const b=$('pxAssign');if(b)b.addEventListener('click',()=>{if(window.drAssignAdmin)window.drAssignAdmin.open({userId:uid});});
    return;
   }
-  const tasks=await myTasks();slot.innerHTML=tasksCard(tasks,d);
-  slot.querySelectorAll('.tk-do').forEach(b=>b.addEventListener('click',async()=>{
-   b.disabled=true;
-   try{const r=await sb().from('task_completions').insert({task_id:b.dataset.id});if(r.error)throw r.error;
-    try{toast('✅ Sent! Your points will be added','success',2600);}catch(e){}
-    const dd=await loadUser(uid,true);renderProfile($('profExtras'),dd,{});fillTasks(dd,uid,false);
-   }catch(err){b.disabled=false;try{toast('Could not complete: '+(err.message||err),'error',3500);}catch(e){}}
-  }));
+  slot.innerHTML=assignSummary();
+  const ob=$('asOpenBtn');if(ob)ob.addEventListener('click',()=>{if(window.drAssign)window.drAssign.open();});
  }
 
  /* ---- own profile page ---- */
- const QUICK=[['🛠️','Admin dashboard','adminBtn'],['🧩','Add MCQ exam','adminGoMcqAdd'],['✍️','Add CQ exam','adminGoWritten'],['🎯','Tasks & points','adminGoTasks'],['📎','Materials','adminGoMaterials'],['🖼️','Home slider','adminGoSlider'],['🧰','Exam data manager','adminGoExamDataManager'],['📊','MCQ results','adminGoMcqHistory'],['📝','CQ results','adminGoCqHistory'],['👥','Students','adminStatUsers'],['📢','Announcements','navAnnounceBtn'],['🔴','Live class','drawerLiveClass']];
+ const QUICK=[['🛠️','Admin dashboard','adminBtn'],['🧩','Add MCQ exam','adminGoMcqAdd'],['✍️','Add CQ exam','adminGoWritten'],['📝','Assignments','adminGoTasks'],['📎','Materials','adminGoMaterials'],['🖼️','Home slider','adminGoSlider'],['🧰','Exam data manager','adminGoExamDataManager'],['📊','MCQ results','adminGoMcqHistory'],['📝','CQ results','adminGoCqHistory'],['👥','Students','adminStatUsers'],['📢','Announcements','navAnnounceBtn'],['🔴','Live class','drawerLiveClass']];
  async function adminStats(){
   const c=sb();if(!c)return null;
   const today=new Date();today.setHours(0,0,0,0);const iso=today.toISOString();
@@ -10766,7 +10875,7 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
   box.querySelectorAll('.ad-q').forEach(b=>b.addEventListener('click',()=>{const t=$(b.dataset.t);if(t)t.click();}));
   const s=await adminStats();
   const tl=$('adTiles');if(!tl||!s)return;
-  tl.innerHTML=tile('🎓',s.students,'Students','#7c5cff')+tile('📝',s.attempts,'MCQ attempts','#16a34a')+tile('⚡',s.todayN,'Attempts today','#f97316')+tile('✍️',s.cqWait,'CQ to grade','#ef4444')+tile('🎯',s.tasks,'Tasks to approve','#0ea5e9')+tile('🔴',s.live,'Live now','#e11d48');
+  tl.innerHTML=tile('🎓',s.students,'Students','#7c5cff')+tile('📝',s.attempts,'MCQ attempts','#16a34a')+tile('⚡',s.todayN,'Attempts today','#f97316')+tile('✍️',s.cqWait,'CQ to grade','#ef4444')+tile('📝',s.tasks,'Assignments to check','#0ea5e9')+tile('🔴',s.live,'Live now','#e11d48');
  }
  let accInit=false;
  function initAcc(root){
@@ -10836,10 +10945,10 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
   const prev=$('tkSlot');
   const tks=await (async()=>{try{const r=await sb().from('tasks').select('id,title,points').order('created_at',{ascending:false}).limit(200);return r.data||[];}catch(e){return [];}})();
   const byId={};tks.forEach(t=>{byId[t.id]=t;});
-  const rows=(d.done||[]).map(c=>{const t=byId[c.task_id]||{};return '<div class="tk-row'+(c.status==='approved'?' done':'')+'"><div class="tk-main"><b>'+esc(t.title||'Task')+'</b><div class="tk-meta"><span class="tk-pts">'+(Number(c.points)||0)+' pts</span></div></div><div class="tk-act"><span class="tk-st '+(c.status==='approved'?'ok':c.status==='pending'?'wait':'bad')+'">'+esc(c.status)+'</span></div></div>';}).join('');
+  const rows=(d.done||[]).map(c=>{const t=byId[c.task_id]||{};return '<div class="tk-row'+(c.status==='approved'?' done':'')+'"><div class="tk-main"><b>'+esc(t.title||'Assignment')+'</b><div class="tk-meta"><span class="tk-pts">'+(Number(c.points)||0)+' pts</span></div></div><div class="tk-act"><span class="tk-st '+(c.status==='approved'?'ok':c.status==='pending'?'wait':'bad')+'">'+esc(c.status)+'</span></div></div>';}).join('');
   const s2=box.querySelector('#tkSlotAdmin');
-  if(s2)s2.innerHTML='<div class="profile-card"><h3>🎯 Tasks of this student</h3>'+(rows||'<div class="px-empty">No task activity yet.</div>')+'<div style="margin-top:12px"><button type="button" class="btn btn-primary" id="pxAssign">➕ Assign a task to this student</button></div></div>';
-  const ab=$('pxAssign');if(ab)ab.addEventListener('click',()=>{if(window.drTasksAdmin)window.drTasksAdmin.open({userId:uid,name:name});});
+  if(s2)s2.innerHTML='<div class="profile-card"><h3>📝 Assignments of this student</h3>'+(rows||'<div class="px-empty">No assignment activity yet.</div>')+'<div style="margin-top:12px"><button type="button" class="btn btn-primary" id="pxAssign">➕ Give an assignment to this student</button></div></div>';
+  const ab=$('pxAssign');if(ab)ab.addEventListener('click',()=>{if(window.drAssignAdmin)window.drAssignAdmin.open({userId:uid,name:name});});
  }
  (function(){
   const orig=window.showAdminUserProfile;
@@ -10965,36 +11074,51 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
  })();
 
 
- /* ================= 9. admin: tasks & points ================= */
+ /* ================= 9. admin: assignments ================= */
  function openPage(id,title){
   if(typeof hideAllScreens==='function')hideAllScreens();
   document.querySelectorAll('.wrap > section').forEach(s=>{s.hidden=true;});
   const pg=$(id);if(pg)pg.hidden=false;if($('topSub')&&title)$('topSub').textContent=title;
   try{document.body.scrollTo({top:0});(document.scrollingElement||document.body).scrollTo({top:0});}catch(e){}
  }
+ window.drOpenPage=openPage;
  const backDash=()=>{if(typeof showAdminDashboard==='function')showAdminDashboard();else openPage('screen-admin','Admin Dashboard');};
- let TK={students:[],tasks:[],comps:[]};
+ let TK={students:[],tasks:[],comps:[],pick:new Set()};
  function note2(m,t){try{toast(m,t||'info',3200);}catch(e){alert(m);}}
  function buildTasksPage(){
   if($('screen-admin-tasks'))return;
   const sec=document.createElement('section');sec.id='screen-admin-tasks';sec.hidden=true;
-  sec.innerHTML='<button class="back-btn" id="backFromAdminTasks" type="button">← Back to Admin Dashboard</button><div class="admin-head"><div><span class="admin-badge">🎯 TASKS &amp; POINTS</span><h2>Tasks &amp; Points</h2><p>Give your students tasks. When a student completes one, the points are added to their profile.</p></div></div><div id="adminTasksContent"></div>';
+  sec.innerHTML='<button class="back-btn" id="backFromAdminTasks" type="button">← Back to Admin Dashboard</button><div class="admin-head"><div><span class="admin-badge">📝 ASSIGNMENTS</span><h2>Assignments</h2><p>Give work to everyone or to chosen students. They can read the full description, send photos of their work, and earn the points you approve.</p></div></div><div id="adminTasksContent"></div>';
   const ref=$('screen-admin-slider')||$('screen-admin');ref.parentNode.insertBefore(sec,ref);
   $('backFromAdminTasks').addEventListener('click',backDash);
   $('adminTasksContent').innerHTML=
-   '<div class="profile-card admin-card" id="tkForm"><h3>➕ New task</h3>'
-   +'<div class="mat-admin-form"><label class="wide">Task title<input id="tkTitle" maxlength="120" placeholder="e.g. Solve 20 ICT MCQs today"></label>'
-   +'<label class="wide">Details (optional)<textarea id="tkDesc" rows="3" maxlength="600" placeholder="Explain what the student has to do"></textarea></label>'
+   '<div class="profile-card admin-card" id="tkForm"><h3>➕ New assignment</h3>'
+   +'<div class="mat-admin-form"><label class="wide">Title<input id="tkTitle" maxlength="120" placeholder="e.g. Solve 20 ICT MCQs and send a photo"></label>'
+   +'<label class="wide">Full description<textarea id="tkDesc" rows="5" maxlength="2000" placeholder="Explain exactly what the student has to do. Students will see all of this."></textarea></label>'
    +'<label>Points to give<input id="tkPoints" type="number" min="0" max="10000" value="20"></label>'
    +'<label>Due date (optional)<input id="tkDue" type="date"></label>'
-   +'<label>Who gets this task?<select id="tkWho"><option value="all">Every student</option><option value="one">One particular student</option></select></label>'
-   +'<label id="tkStuWrap" hidden>Student<select id="tkStu"></select></label>'
-   +'<label class="wide tk-check"><input id="tkAppr" type="checkbox" checked> <span>I will approve each completion (recommended). Untick to give the points instantly when the student taps “Mark as done”.</span></label></div>'
-   +'<button class="btn btn-primary" id="tkCreate" type="button">➕ Create task</button></div>'
-   +'<div class="profile-card admin-card"><h3>⏳ Waiting for your approval <span class="pending-count" id="tkPendCount">0</span></h3><div id="tkPending"></div></div>'
-   +'<div class="profile-card admin-card"><h3>📋 All tasks</h3><div id="tkList"></div></div>';
-  $('tkWho').addEventListener('change',()=>{$('tkStuWrap').hidden=$('tkWho').value!=='one';});
+   +'<label class="wide">Who gets this assignment?<select id="tkWho"><option value="all">Every student</option><option value="some">Chosen students (select one or more)</option></select></label>'
+   +'<div class="wide" id="tkPickWrap" hidden><div class="tk-pickbar"><input id="tkFind" type="search" placeholder="🔎 Search student…"><button type="button" class="btn btn-ghost" id="tkAll">Select all</button><button type="button" class="btn btn-ghost" id="tkNone">Clear</button><span id="tkPickCount" class="pending-count">0 selected</span></div><div id="tkPicks" class="tk-picks"></div></div>'
+   +'<label class="wide tk-check"><input id="tkPhoto" type="checkbox"> <span>Students must send a photo of their work</span></label>'
+   +'<label class="wide tk-check"><input id="tkAppr" type="checkbox" checked> <span>I will check each submission before points are given (recommended). Untick to give points instantly.</span></label></div>'
+   +'<button class="btn btn-primary" id="tkCreate" type="button">➕ Give assignment</button></div>'
+   +'<div class="profile-card admin-card"><h3>⏳ Submissions to check <span class="pending-count" id="tkPendCount">0</span></h3><div id="tkPending"></div></div>'
+   +'<div class="profile-card admin-card"><h3>📋 All assignments</h3><div id="tkList"></div></div>';
+  $('tkWho').addEventListener('change',()=>{$('tkPickWrap').hidden=$('tkWho').value!=='some';drawPicks();});
+  $('tkFind').addEventListener('input',drawPicks);
+  $('tkAll').addEventListener('click',()=>{TK.students.forEach(s=>TK.pick.add(s.user_id));drawPicks();});
+  $('tkNone').addEventListener('click',()=>{TK.pick.clear();drawPicks();});
   $('tkCreate').addEventListener('click',createTask);
+ }
+ function drawPicks(){
+  const box=$('tkPicks');if(!box)return;const q=($('tkFind').value||'').trim().toLowerCase();box.innerHTML='';
+  TK.students.filter(s=>!q||(s.username||'').toLowerCase().indexOf(q)>-1).forEach(s=>{
+   const l=document.createElement('label');l.className='tk-pick'+(TK.pick.has(s.user_id)?' on':'');
+   const cb=document.createElement('input');cb.type='checkbox';cb.checked=TK.pick.has(s.user_id);
+   cb.addEventListener('change',()=>{cb.checked?TK.pick.add(s.user_id):TK.pick.delete(s.user_id);l.classList.toggle('on',cb.checked);$('tkPickCount').textContent=TK.pick.size+' selected';});
+   const sp=document.createElement('span');sp.textContent=s.username||'Student';l.append(cb,sp);box.appendChild(l);
+  });
+  $('tkPickCount').textContent=TK.pick.size+' selected';
  }
  async function loadTasksAdmin(){
   const c=sb();if(!c)return;
@@ -11008,67 +11132,76 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
    TK.students=st.data||[];TK.tasks=tk.data||[];TK.comps=(cp.data||[]);
   }catch(e){
    const m=String(e&&e.message||e);const box=$('tkList');
-   if(box)box.innerHTML='<div class="mat-admin-empty">'+esc(/relation|does not exist|schema cache/i.test(m)?'Run setup-v50.sql in Supabase first (tasks tables are missing).':'Could not load tasks: '+m)+'</div>';
+   if(box)box.innerHTML='<div class="mat-admin-empty">'+esc(/relation|does not exist|schema cache/i.test(m)?'Run setup-v50.sql and setup-v51.sql in Supabase first.':'Could not load assignments: '+m)+'</div>';
    return;
   }
-  const sel=$('tkStu');if(sel){const cur=sel.value;sel.innerHTML=TK.students.map(s=>'<option value="'+esc(s.user_id)+'">'+esc(s.username||'Student')+'</option>').join('');if(cur)sel.value=cur;}
-  drawTasks();
+  drawPicks();drawTasks();
  }
  function nameOfUser(uid){const s=TK.students.find(x=>x.user_id===uid);return s?s.username:'Student';}
+ function audience(t){
+  const ids=(t.target_users&&t.target_users.length)?t.target_users:(t.target_user?[t.target_user]:[]);
+  if(!ids.length)return '👥 Every student';
+  return '👤 '+(ids.length<=2?ids.map(nameOfUser).join(', '):ids.length+' students');
+ }
+ function thumbs(files){
+  const arr=Array.isArray(files)?files:[];
+  return arr.length?'<div class="tk-thumbs">'+arr.map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="Submitted photo" loading="lazy"></a>').join('')+'</div>':'';
+ }
  function drawTasks(){
   const byId={};TK.tasks.forEach(t=>{byId[t.id]=t;});
   const pend=TK.comps.filter(c=>c.status==='pending');
   $('tkPendCount').textContent=pend.length;
   const pb=$('tkPending');pb.innerHTML='';
-  if(!pend.length)pb.innerHTML='<div class="mat-admin-empty">Nothing waiting for approval.</div>';
+  if(!pend.length)pb.innerHTML='<div class="mat-admin-empty">Nothing waiting for your check.</div>';
   pend.forEach(c=>{
-   const t=byId[c.task_id]||{title:'Task',points:0};
-   const row=document.createElement('div');row.className='tk-row';
-   row.innerHTML='<div class="tk-main"><b>'+esc(c.username||nameOfUser(c.user_id))+'</b><p>finished: '+esc(t.title)+'</p><div class="tk-meta"><span class="tk-pts">+'+(Number(t.points)||0)+' points</span><span class="tk-appr">'+esc(fmtDate(c.requested_at))+'</span></div></div><div class="tk-act"><button type="button" class="btn btn-primary" data-a="ok">✔ Approve</button><button type="button" class="btn btn-ghost" data-a="no">✘ Reject</button></div>';
-   row.querySelector('[data-a=ok]').addEventListener('click',()=>decide(c,t,true));
-   row.querySelector('[data-a=no]').addEventListener('click',()=>decide(c,t,false));
+   const t=byId[c.task_id]||{title:'Assignment',points:0};
+   const row=document.createElement('div');row.className='tk-row tk-sub';
+   row.innerHTML='<div class="tk-main"><b>'+esc(c.username||nameOfUser(c.user_id))+'</b><p>submitted: <b>'+esc(t.title)+'</b></p>'+(c.note?'<p class="tk-note">“'+esc(c.note)+'”</p>':'')+thumbs(c.files)+'<div class="tk-meta"><span class="tk-appr">'+esc(fmtDate(c.requested_at))+'</span></div></div><div class="tk-act"><label class="tk-ptsin">Points <input type="number" min="0" max="10000" value="'+(Number(t.points)||0)+'"></label><button type="button" class="btn btn-primary" data-a="ok">✔ Approve</button><button type="button" class="btn btn-ghost" data-a="no">✘ Reject</button></div>';
+   row.querySelector('[data-a=ok]').addEventListener('click',()=>decide(c,Number(row.querySelector('input').value)||0,true));
+   row.querySelector('[data-a=no]').addEventListener('click',()=>decide(c,0,false));
    pb.appendChild(row);
   });
   const lb=$('tkList');lb.innerHTML='';
-  if(!TK.tasks.length){lb.innerHTML='<div class="mat-admin-empty">No tasks yet. Create the first one above.</div>';return;}
+  if(!TK.tasks.length){lb.innerHTML='<div class="mat-admin-empty">No assignments yet. Give the first one above.</div>';return;}
   TK.tasks.forEach(t=>{
    const cs=TK.comps.filter(c=>c.task_id===t.id),ok=cs.filter(c=>c.status==='approved').length,wt=cs.filter(c=>c.status==='pending').length;
    const row=document.createElement('div');row.className='tk-row'+(t.active===false?' off':'');
-   row.innerHTML='<div class="tk-main"><b>'+esc(t.title)+'</b>'+(t.description?'<p>'+esc(t.description)+'</p>':'')+'<div class="tk-meta"><span class="tk-pts">+'+(Number(t.points)||0)+' pts</span><span class="tk-appr">'+(t.target_user?'👤 '+esc(nameOfUser(t.target_user)):'👥 Every student')+'</span><span class="tk-appr">'+ok+' done'+(wt?' · '+wt+' waiting':'')+'</span>'+(t.due_at?'<span class="tk-due">Due '+esc(fmtDate(t.due_at))+'</span>':'')+(t.active===false?'<span class="tk-st bad">paused</span>':'')+'</div></div><div class="tk-act"><button type="button" class="btn btn-ghost" data-a="tg">'+(t.active===false?'▶ Resume':'⏸ Pause')+'</button><button type="button" class="btn btn-ghost danger" data-a="del">🗑 Delete</button></div>';
+   row.innerHTML='<div class="tk-main"><b>'+esc(t.title)+'</b>'+(t.description?'<p>'+esc(t.description).slice(0,220)+(t.description.length>220?'…':'')+'</p>':'')+'<div class="tk-meta"><span class="tk-pts">+'+(Number(t.points)||0)+' pts</span><span class="tk-appr">'+audience(t)+'</span><span class="tk-appr">'+ok+' approved'+(wt?' · '+wt+' to check':'')+'</span>'+(t.require_photo?'<span class="tk-appr">📷 photo needed</span>':'')+(t.due_at?'<span class="tk-due">Due '+esc(fmtDate(t.due_at))+'</span>':'')+(t.active===false?'<span class="tk-st bad">paused</span>':'')+'</div></div><div class="tk-act"><button type="button" class="btn btn-ghost" data-a="tg">'+(t.active===false?'▶ Resume':'⏸ Pause')+'</button><button type="button" class="btn btn-ghost danger" data-a="del">🗑 Delete</button></div>';
    row.querySelector('[data-a=tg]').addEventListener('click',async()=>{const r=await sb().from('tasks').update({active:t.active===false}).eq('id',t.id);if(r.error){note2('Could not update: '+r.error.message,'error');return;}loadTasksAdmin();});
-   row.querySelector('[data-a=del]').addEventListener('click',async()=>{const ok=await customConfirm('Delete this task? Points already given stay with the students.',{okText:'Delete',cancelText:'Keep',icon:'🗑️'});if(!ok)return;const r=await sb().from('tasks').delete().eq('id',t.id);if(r.error){note2('Could not delete: '+r.error.message,'error');return;}loadTasksAdmin();});
+   row.querySelector('[data-a=del]').addEventListener('click',async()=>{const ok=await customConfirm('Delete this assignment? Points already given stay with the students.',{okText:'Delete',cancelText:'Keep',icon:'🗑️'});if(!ok)return;const r=await sb().from('tasks').delete().eq('id',t.id);if(r.error){note2('Could not delete: '+r.error.message,'error');return;}loadTasksAdmin();});
    lb.appendChild(row);
   });
  }
- async function decide(c,t,approve){
-  const r=await sb().from('task_completions').update({status:approve?'approved':'rejected',points:approve?(Number(t.points)||0):0,decided_at:new Date().toISOString()}).eq('id',c.id);
+ async function decide(c,pts,approve){
+  const r=await sb().from('task_completions').update({status:approve?'approved':'rejected',points:approve?pts:0,decided_at:new Date().toISOString()}).eq('id',c.id);
   if(r.error){note2('Could not save: '+r.error.message,'error');return;}
   Object.keys(DATA).forEach(k=>{DATA[k].at=0;});
-  note2(approve?'✅ Approved — points added to the student':'Rejected','success');loadTasksAdmin();
+  note2(approve?'✅ Approved — '+pts+' points added, the student is notified':'Rejected — the student is notified','success');loadTasksAdmin();
  }
  async function createTask(){
   const title=$('tkTitle').value.trim(),pts=Math.max(0,Math.min(10000,Number($('tkPoints').value)||0));
-  if(!title){note2('Write the task title.','warning');return;}
-  const who=$('tkWho').value,target=who==='one'?$('tkStu').value:null;
-  if(who==='one'&&!target){note2('Choose a student.','warning');return;}
-  const row={title,description:$('tkDesc').value.trim(),points:pts,target_user:target||null,needs_approval:$('tkAppr').checked,active:true};
+  if(!title){note2('Write the assignment title.','warning');return;}
+  const some=$('tkWho').value==='some',ids=[...TK.pick];
+  if(some&&!ids.length){note2('Choose at least one student.','warning');return;}
+  const row={title,description:$('tkDesc').value.trim(),points:pts,target_users:some?ids:null,target_user:null,needs_approval:$('tkAppr').checked,require_photo:$('tkPhoto').checked,active:true};
   if($('tkDue').value)row.due_at=new Date($('tkDue').value+'T23:59:00').toISOString();
   const b=$('tkCreate');b.disabled=true;
   const r=await sb().from('tasks').insert(row);b.disabled=false;
-  if(r.error){const m=r.error.message||'';note2(/relation|does not exist|schema cache/i.test(m)?'Run setup-v50.sql in Supabase first.':'Could not create: '+m,'error');return;}
-  $('tkTitle').value='';$('tkDesc').value='';note2('✅ Task created'+(target?' for '+nameOfUser(target):' for every student'),'success');loadTasksAdmin();
+  if(r.error){const m=r.error.message||'';note2(/relation|does not exist|schema cache|column/i.test(m)?'Run setup-v50.sql and setup-v51.sql in Supabase first.':'Could not create: '+m,'error');return;}
+  $('tkTitle').value='';$('tkDesc').value='';TK.pick.clear();note2('✅ Assignment given'+(some?' to '+ids.length+' student'+(ids.length===1?'':'s'):' to every student')+' — they are notified','success');loadTasksAdmin();
  }
- window.drTasksAdmin={open:function(o){
-  buildTasksPage();openPage('screen-admin-tasks','Tasks & Points');
-  loadTasksAdmin().then(()=>{if(o&&o.userId){$('tkWho').value='one';$('tkStuWrap').hidden=false;const sel=$('tkStu');if(sel){if(![...sel.options].some(x=>x.value===o.userId)){const op=document.createElement('option');op.value=o.userId;op.textContent=o.name||'Student';sel.appendChild(op);}sel.value=o.userId;}$('tkTitle').focus();}});
+ window.drAssignAdmin={open:function(o){
+  buildTasksPage();openPage('screen-admin-tasks','Assignments');
+  loadTasksAdmin().then(()=>{if(o&&o.userId){$('tkWho').value='some';$('tkPickWrap').hidden=false;TK.pick.clear();TK.pick.add(o.userId);drawPicks();$('tkTitle').focus();}});
  }};
+ window.drTasksAdmin=window.drAssignAdmin;
 
  /* ================= 10. admin dashboard: premium control center ================= */
  function buildAdminDash(){
   const host=$('screen-admin');if(!host||host.dataset.v50)return;host.dataset.v50='1';
   const grid=host.querySelector('.admin-actions-grid');const card=grid&&grid.closest('.profile-card');if(!card)return;
   const mkProxy=(id,ic,title,desc,fn)=>{const b=document.createElement('button');b.className='admin-action-card';b.id=id;b.type='button';b.innerHTML=ic+'<span>'+title+'</span><small>'+desc+'</small>';b.addEventListener('click',fn);return b;};
-  const tasksBtn=mkProxy('adminGoTasks','🎯','Tasks & Points','Give tasks to everyone or one student',()=>window.drTasksAdmin.open());
+  const tasksBtn=mkProxy('adminGoTasks','📝','Assignments','Give work, check photos, award points',()=>window.drAssignAdmin.open());
   const stuBtn=mkProxy('adminGoStudents','👥','All Students','Open any student’s full profile',()=>{const b=$('adminStatUsers');if(b)b.click();});
   const annBtn=mkProxy('adminGoAnnounce','📢','Announcements','Post news and read student comments',()=>{const b=$('navAnnounceBtn');if(b)b.click();});
   const liveBtn=mkProxy('adminGoLive','🔴','Live Class','Start or manage a live class',()=>{const b=$('drawerLiveClass');if(b)b.click();});
@@ -11077,7 +11210,7 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
   const G=[['📝 Exams','Create and manage exams','#6366f1','#8b5cf6',['adminGoMcqAdd','adminGoWritten','adminGoSubjects','adminGoExamDataManager']],
            ['📊 Results','Marks, history and rankings','#0ea5e9','#06b6d4',['adminGoMcqHistory','adminGoCqHistory','adminGoLeaderboard']],
            ['🎬 Content & live','Materials, slider, news and classes','#f97316','#f59e0b',['adminGoMaterials','adminGoSlider','adminGoAnnounce','adminGoLive']],
-           ['👥 Students','People, study and tasks','#ec4899','#f43f5e',['adminGoStudents','adminGoStudyMonitor','adminGoTasks']]];
+           ['👥 Students','People, study and assignments','#ec4899','#f43f5e',['adminGoStudents','adminGoStudyMonitor','adminGoTasks']]];
   card.className='ad-center';card.innerHTML='<div class="ad-center-head"><div><h3>Control center</h3><p>Everything you manage, in one place.</p></div><input type="search" id="adFind" placeholder="🔎 Find a tool…" aria-label="Find a tool"></div>';
   G.forEach(g=>{
    const sec=document.createElement('div');sec.className='ad-group';sec.style.setProperty('--ga',g[2]);sec.style.setProperty('--gb',g[3]);
@@ -11099,8 +11232,199 @@ html:root:root body #screen-admin .admin-card{border-radius:28px!important}
   /* tidy up the stat tiles */
   host.querySelectorAll('.admin-stat').forEach((s,i)=>{s.style.setProperty('--sc',['#6366f1','#0ea5e9','#16a34a','#ef4444','#f59e0b','#64748b'][i%6]);});
  }
+
+ /* ================= 11. assignments (student) ================= */
+ let AS={list:[],comp:{},at:0};
+ const asPending=()=>AS.list.filter(t=>!AS.comp[t.id]).length;
+ async function loadAssign(force){
+  const p=me();
+  if(!p||p.is_admin||!sb()){AS={list:[],comp:{},at:Date.now()};return AS;}
+  if(!force&&Date.now()-AS.at<12000)return AS;
+  try{
+   const [t,c]=await Promise.all([sb().from('tasks').select('*').eq('active',true).order('created_at',{ascending:false}).limit(100),sb().from('task_completions').select('*').eq('user_id',p.user_id).limit(500)]);
+   AS.list=(!t.error&&Array.isArray(t.data))?t.data:[];AS.comp={};((c&&c.data)||[]).forEach(x=>{AS.comp[x.task_id]=x;});AS.at=Date.now();
+  }catch(e){AS.list=[];}
+  return AS;
+ }
+ function ensureNavBtns(){
+  const area=document.querySelector('.account-area');if(!area||$('navAssignBtn'))return;
+  const ann=$('navAnnounceBtn');
+  const a=document.createElement('button');a.type='button';a.id='navAssignBtn';a.className='account-btn nav-assign';a.hidden=true;
+  a.innerHTML='<span class="an-ic">📝</span><span class="an-tx">Assignment</span><b class="as-count">0</b>';
+  area.insertBefore(a,ann||null);a.addEventListener('click',()=>openAssign());
+  const i=document.createElement('button');i.type='button';i.id='navInboxBtn';i.className='account-btn nav-inbox';i.hidden=true;i.setAttribute('aria-label','Notifications');
+  i.innerHTML='<span class="an-ic">📬</span><b class="in-count" hidden>0</b>';
+  area.insertBefore(i,ann||null);i.addEventListener('click',e=>{e.stopPropagation();toggleInbox();});
+ }
+ function paintNav(){
+  ensureNavBtns();
+  const p=me(),a=$('navAssignBtn'),i=$('navInboxBtn');if(!a||!i)return;
+  const student=!!(p&&!p.is_admin),n=asPending();
+  a.hidden=!(student&&n>0);a.querySelector('.as-count').textContent=n;
+  i.hidden=!student;
+  const un=NT.rows.filter(r=>!r.read_at).length,ic=i.querySelector('.in-count');ic.hidden=!un;ic.textContent=un>9?'9+':un;i.classList.toggle('has-new',un>0);
+  document.querySelectorAll('.drawer-as-count').forEach(b=>{b.hidden=!(student&&n>0);b.textContent=n;});
+  const da=$('drawerAssign');if(da)da.hidden=!student;
+  const dn=$('drawerInbox');if(dn)dn.hidden=!student;
+ }
+ async function pollAssign(){
+  await loadAssign(true);
+  /* announce brand-new assignments once */
+  try{
+   const key='drSeenAssign',seen=JSON.parse(localStorage.getItem(key)||'null'),ids=AS.list.map(t=>t.id);
+   if(Array.isArray(seen)){AS.list.filter(t=>seen.indexOf(t.id)<0&&!AS.comp[t.id]).forEach(t=>{try{toast('📝 New assignment: '+t.title,'info',5200);}catch(e){}});}
+   if(me()&&!me().is_admin)localStorage.setItem(key,JSON.stringify(ids));
+  }catch(e){}
+  paintNav();
+  const pg=$('screen-assignments');if(pg&&!pg.hidden)drawAssignList();
+ }
+ function compressImg(file){
+  return new Promise((res,rej)=>{
+   const url=URL.createObjectURL(file),img=new Image();
+   img.onload=()=>{try{
+    const max=1600,k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+    c.toBlob(b=>{URL.revokeObjectURL(url);b?res(b):rej(new Error('Could not process the photo'));},'image/jpeg',.85);
+   }catch(e){URL.revokeObjectURL(url);rej(e);}};
+   img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('This photo could not be read'));};
+   img.src=url;
+  });
+ }
+ function openAssign(){
+  if(!$('screen-assignments')){
+   const sec=document.createElement('section');sec.id='screen-assignments';sec.hidden=true;
+   sec.innerHTML='<button class="back-btn" id="backFromAssign" type="button">← Back to Home</button><div class="lede level-lede"><span class="lvl-ic">📝</span><div><h2>Assignments</h2><p>Work from your teacher. Read it, do it, send a photo and earn points.</p></div></div><div id="asList"></div>';
+   const prof=$('screen-profile');prof.parentNode.insertBefore(sec,prof);
+   $('backFromAssign').addEventListener('click',()=>{if(window.drShowHome)window.drShowHome();else{openPage('screen-subjects','Choose a subject to begin');}});
+  }
+  openPage('screen-assignments','Assignments');
+  try{pushScreen('assignments',{});}catch(e){}
+  drawAssignList();pollAssign();
+ }
+ function asStatus(t){
+  const c=AS.comp[t.id];
+  if(!c)return {k:'new',txt:'New',cls:'new'};
+  if(c.status==='approved')return {k:'ok',txt:'✔ +'+(Number(c.points)||0)+' pts',cls:'ok'};
+  if(c.status==='pending')return {k:'wait',txt:'⏳ Waiting for check',cls:'wait'};
+  return {k:'bad',txt:'✘ Not approved',cls:'bad'};
+ }
+ function drawAssignList(){
+  const box=$('asList');if(!box)return;box.innerHTML='';
+  if(!AS.list.length){box.innerHTML='<div class="profile-card px-empty">No assignments right now. When your teacher gives you work, it will show up here and in the top bar.</div>';return;}
+  AS.list.forEach(t=>{
+   const st=asStatus(t),c=document.createElement('button');c.type='button';c.className='as-card '+st.cls;
+   c.innerHTML='<div class="as-top"><b>'+esc(t.title)+'</b><span class="as-st '+st.cls+'">'+st.txt+'</span></div>'+(t.description?'<p>'+esc(t.description)+'</p>':'')+'<div class="tk-meta"><span class="tk-pts">+'+(Number(t.points)||0)+' points</span>'+(t.due_at?'<span class="tk-due">Due '+esc(fmtDate(t.due_at))+'</span>':'')+(t.require_photo?'<span class="tk-appr">📷 photo needed</span>':'')+'</div><span class="as-go">Open →</span>';
+   c.addEventListener('click',()=>openAssignModal(t));box.appendChild(c);
+  });
+ }
+ function openAssignModal(t){
+  let m=$('asModal');if(m)m.remove();
+  const c=AS.comp[t.id],files=[];
+  m=document.createElement('div');m.id='asModal';
+  m.innerHTML='<div class="am-back"></div><div class="am-panel" role="dialog" aria-label="Assignment"><div class="am-head"><div><span class="hx-eyebrow">Assignment</span><h3>'+esc(t.title)+'</h3><div class="tk-meta"><span class="tk-pts">+'+(Number(t.points)||0)+' points</span>'+(t.due_at?'<span class="tk-due">Due '+esc(fmtDate(t.due_at))+'</span>':'')+(t.require_photo?'<span class="tk-appr">📷 photo needed</span>':'')+'</div></div><button type="button" class="am-x" aria-label="Close">✕</button></div><div class="am-body"><div class="am-desc">'+(t.description?esc(t.description).replace(/\n/g,'<br>'):'<i>No extra description.</i>')+'</div><div id="amForm"></div></div></div>';
+  document.body.appendChild(m);document.documentElement.classList.add('ws-open');
+  const close=()=>{m.remove();document.documentElement.classList.remove('ws-open');};
+  m.querySelector('.am-back').addEventListener('click',close);m.querySelector('.am-x').addEventListener('click',close);
+  const form=m.querySelector('#amForm');
+  if(c){
+   const th=(Array.isArray(c.files)?c.files:[]).map(u=>'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt="Your photo"></a>').join('');
+   form.innerHTML='<div class="am-done '+(c.status==='approved'?'ok':c.status==='pending'?'wait':'bad')+'"><b>'+(c.status==='approved'?'✔ Approved — +'+(Number(c.points)||0)+' points added':c.status==='pending'?'⏳ Sent — your teacher will check it soon':'✘ Your teacher did not approve this submission')+'</b></div>'+(c.note?'<p class="tk-note">Your note: “'+esc(c.note)+'”</p>':'')+(th?'<div class="tk-thumbs">'+th+'</div>':'');
+   return;
+  }
+  form.innerHTML='<h4>Send your work</h4><label class="am-file"><input type="file" id="amFile" accept="image/*" multiple><span>📷 Add photos'+(t.require_photo?' (required)':' (optional)')+'</span></label><div class="am-prev" id="amPrev"></div><textarea id="amNote" rows="3" maxlength="500" placeholder="Add a short note for your teacher (optional)"></textarea><button type="button" class="btn btn-primary am-send" id="amSend">✔ Submit assignment</button>';
+  const prev=form.querySelector('#amPrev');
+  form.querySelector('#amFile').addEventListener('change',async e=>{
+   for(const f of [...(e.target.files||[])]){
+    try{const b=await compressImg(f);files.push(b);const im=document.createElement('img');im.src=URL.createObjectURL(b);im.alt='';prev.appendChild(im);}catch(err){try{toast(String(err.message||err),'error',3000);}catch(_){}}
+   }
+   e.target.value='';
+  });
+  form.querySelector('#amSend').addEventListener('click',async()=>{
+   if(t.require_photo&&!files.length){try{toast('Please add a photo of your work.','warning',3000);}catch(e){}return;}
+   const btn=form.querySelector('#amSend');btn.disabled=true;btn.textContent='Sending…';
+   try{
+    const uid=me().user_id,urls=[];
+    for(let i=0;i<files.length;i++){
+     const path=uid+'/'+t.id+'-'+Date.now()+'-'+i+'.jpg';
+     const up=await sb().storage.from('assignments').upload(path,files[i],{contentType:'image/jpeg',upsert:false});
+     if(up.error)throw up.error;
+     const pu=sb().storage.from('assignments').getPublicUrl(path);urls.push(pu.data.publicUrl);
+    }
+    const r=await sb().from('task_completions').insert({task_id:t.id,files:urls,note:(form.querySelector('#amNote').value||'').trim()});
+    if(r.error)throw r.error;
+    try{toast(t.needs_approval?'✅ Sent! Your teacher will check it':'✅ Done! Points added','success',3200);}catch(e){}
+    close();Object.keys(DATA).forEach(k=>{DATA[k].at=0;});await pollAssign();
+   }catch(err){btn.disabled=false;btn.textContent='✔ Submit assignment';const mm=String(err.message||err);try{toast(/bucket|not found|does not exist/i.test(mm)?'Run setup-v51.sql in Supabase first.':'Could not send: '+mm,'error',4000);}catch(e){}}
+  });
+ }
+ window.drAssign={open:openAssign,pending:asPending,reload:pollAssign};
+
+ /* ================= 12. in-app notifications (inbox) ================= */
+ let NT={rows:[]};
+ async function pollNotifs(){
+  const p=me();if(!p||p.is_admin||!sb()){NT.rows=[];paintNav();return;}
+  try{
+   const r=await sb().from('user_notifications').select('*').order('created_at',{ascending:false}).limit(30);
+   if(!r.error&&Array.isArray(r.data)){
+    const key='drNotifSeen',last=localStorage.getItem(key);
+    const fresh=last?r.data.filter(x=>!x.read_at&&x.created_at>last&&x.kind!=='assignment'):[];
+    fresh.slice(0,3).reverse().forEach(x=>{try{toast('🔔 '+x.title+(x.body?' — '+x.body:''),'success',5200);}catch(e){}});
+    if(r.data[0])localStorage.setItem(key,r.data[0].created_at);else if(!last)localStorage.setItem(key,new Date().toISOString());
+    NT.rows=r.data;
+   }
+  }catch(e){}
+  paintNav();
+  const pop=$('inboxPop');if(pop&&!pop.hidden)drawInbox();
+ }
+ function ago(v){const s=Math.max(1,Math.round((Date.now()-new Date(v).getTime())/1000));if(s<60)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago';}
+ function drawInbox(){
+  const pop=$('inboxPop');if(!pop)return;const rows=NT.rows;
+  const ic={assignment:'📝',marks:'🏅',points:'⭐',info:'🔔'};
+  pop.innerHTML='<div class="ib-head"><b>Notifications</b><button type="button" id="ibAll">Mark all read</button></div><div class="ib-list">'+(rows.length?rows.map(r=>'<button type="button" class="ib-item'+(r.read_at?'':' new')+'" data-id="'+esc(r.id)+'" data-l="'+esc(r.link)+'"><i>'+(ic[r.kind]||'🔔')+'</i><div><b>'+esc(r.title)+'</b><span>'+esc(r.body)+'</span><em>'+ago(r.created_at)+'</em></div></button>').join(''):'<div class="px-empty">Nothing yet. Marks, points and new assignments will show up here.</div>')+'</div>';
+  $('ibAll').addEventListener('click',async()=>{await sb().from('user_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);pollNotifs();});
+  pop.querySelectorAll('.ib-item').forEach(b=>b.addEventListener('click',async()=>{
+   pop.hidden=true;
+   try{await sb().from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.id);}catch(e){}
+   const l=b.dataset.l;if(l==='assignments')openAssign();else if(l==='profile'&&typeof showProfile==='function')showProfile();
+   pollNotifs();
+  }));
+ }
+ function toggleInbox(){
+  let pop=$('inboxPop');
+  if(!pop){pop=document.createElement('div');pop.id='inboxPop';pop.className='inbox-pop';pop.hidden=true;document.body.appendChild(pop);}
+  if(pop.hidden){drawInbox();const b=$('navInboxBtn').getBoundingClientRect(),w=Math.min(360,window.innerWidth-20);pop.style.width=w+'px';pop.style.left=Math.min(Math.max(10,b.left+b.width/2-w/2),window.innerWidth-w-10)+'px';pop.style.top=Math.round(b.bottom+10)+'px';pop.hidden=false;pollNotifs();}
+  else pop.hidden=true;
+ }
+ document.addEventListener('click',e=>{const pop=$('inboxPop');if(pop&&!pop.hidden&&!e.target.closest('#inboxPop')&&!e.target.closest('#navInboxBtn'))pop.hidden=true;});
+
+ /* ================= 13. live class: +10 points for joining ================= */
+ window.__drLiveJoined=async function(classId){
+  if(!me()||me().is_admin||!sb())return;
+  try{
+   const r=await sb().from('live_joins').insert({class_id:String(classId)});
+   if(!r.error){Object.keys(DATA).forEach(k=>{DATA[k].at=0;});try{toast('🎉 +10 points for joining the live class','success',3600);}catch(e){}setTimeout(pollNotifs,1500);}
+  }catch(e){}
+ };
+
+ /* ================= 14. menu (3 dots): smooth, premium drawer ================= */
+ function enhanceDrawer(){
+  const nav=document.querySelector('#sideDrawer .drawer-nav');if(!nav||$('drawerAssign'))return;
+  const mk=(id,ic,tx)=>{const b=document.createElement('button');b.id=id;b.hidden=true;b.innerHTML='<span>'+ic+'</span> '+tx+' <b class="drawer-as-count" hidden>0</b>';return b;};
+  const prof=$('drawerProfile'),as=mk('drawerAssign','📝','Assignments'),ib=mk('drawerInbox','📬','Notifications');
+  nav.insertBefore(as,prof?prof.nextSibling:null);nav.insertBefore(ib,as.nextSibling);
+  const closeD=()=>{const c=$('drawerClose');if(c)c.click();};
+  as.addEventListener('click',()=>{closeD();setTimeout(openAssign,260);});
+  ib.addEventListener('click',()=>{closeD();setTimeout(()=>{const b=$('navInboxBtn');if(b&&!b.hidden)toggleInbox();},320);});
+  [].slice.call(nav.children).forEach((b,i)=>b.style.setProperty('--i',i));
+  const d=$('sideDrawer');
+  new MutationObserver(()=>{document.documentElement.classList.toggle('drawer-open',d.classList.contains('open'));}).observe(d,{attributes:true,attributeFilter:['class']});
+ }
+ window.drShowHome=function(){openPage('screen-subjects','Choose a subject to begin');try{pushScreen('subjects',{});}catch(e){}};
+ setInterval(()=>{pollAssign();pollNotifs();},30000);
+ setTimeout(()=>{ensureNavBtns();enhanceDrawer();pollAssign();pollNotifs();},1800);
+ let lastU='';setInterval(()=>{const p=me(),u=p?p.user_id:'';if(u!==lastU){lastU=u;AS.at=0;pollAssign();pollNotifs();}},1500);
  /* ================= boot ================= */
- function boot(){buildHome();onScroll();buildPalette();wrapStart();buildTasksPage();buildAdminDash();}
+ function boot(){buildHome();onScroll();buildPalette();wrapStart();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
