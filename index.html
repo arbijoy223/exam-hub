@@ -11461,7 +11461,7 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
   a.innerHTML='<span class="an-ic">📝</span><span class="an-tx">Assignment</span><b class="as-count">0</b>';
   area.insertBefore(a,ann||null);a.addEventListener('click',()=>{if(isAdm()&&window.drAssignAdmin)window.drAssignAdmin.open();else openAssign();});
   const i=document.createElement('button');i.type='button';i.id='navInboxBtn';i.className='account-btn nav-inbox';i.hidden=true;i.setAttribute('aria-label','Notifications');
-  i.innerHTML='<span class="an-ic">📬</span><b class="in-count" hidden>0</b>';
+  i.innerHTML='<span class="an-ic">Notificaion</span><b class="in-count" hidden>0</b>';
   area.insertBefore(i,ann||null);i.addEventListener('click',e=>{e.stopPropagation();toggleInbox();});
  }
  let ADM={pending:0};
@@ -11634,7 +11634,7 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
  function enhanceDrawer(){
   const nav=document.querySelector('#sideDrawer .drawer-nav');if(!nav||$('drawerAssign'))return;
   const mk=(id,ic,tx)=>{const b=document.createElement('button');b.id=id;b.hidden=true;b.innerHTML='<span>'+ic+'</span> '+tx+' <b class="drawer-as-count" hidden>0</b>';return b;};
-  const prof=$('drawerProfile'),as=mk('drawerAssign','📝','Assignments'),ib=mk('drawerInbox','Notification','Notifications');
+  const prof=$('drawerProfile'),as=mk('drawerAssign','📝','Assignments'),ib=mk('drawerInbox','📬','Notifications');
   nav.insertBefore(as,prof?prof.nextSibling:null);nav.insertBefore(ib,as.nextSibling);
   const closeD=()=>{const c=$('drawerClose');if(c)c.click();};
   as.addEventListener('click',()=>{closeD();setTimeout(openAssign,260);});
