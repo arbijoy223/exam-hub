@@ -11634,7 +11634,7 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
  function enhanceDrawer(){
   const nav=document.querySelector('#sideDrawer .drawer-nav');if(!nav||$('drawerAssign'))return;
   const mk=(id,ic,tx)=>{const b=document.createElement('button');b.id=id;b.hidden=true;b.innerHTML='<span>'+ic+'</span> '+tx+' <b class="drawer-as-count" hidden>0</b>';return b;};
-  const prof=$('drawerProfile'),as=mk('drawerAssign','📝','Assignments'),ib=mk('drawerInbox','📬','Notifications');
+  const prof=$('drawerProfile'),as=mk('drawerAssign','📝','Assignments'),ib=mk('drawerInbox','Notification','Notifications');
   nav.insertBefore(as,prof?prof.nextSibling:null);nav.insertBefore(ib,as.nextSibling);
   const closeD=()=>{const c=$('drawerClose');if(c)c.click();};
   as.addEventListener('click',()=>{closeD();setTimeout(openAssign,260);});
