@@ -5860,8 +5860,7 @@ setTimeout(()=>{
 @media(max-width:600px){.chat-thread{padding:10px;max-height:55vh}.chat-bubble{max-width:90%;font-size:14px}.chat-compose{gap:6px}.chat-compose button{padding:10px}}
 </style>
 
-<script>window.EXAMHUB_LIVECLASS_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-class';window.EXAMHUB_LIVECONTROL_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-control';</script>
-<script>
+<script>window.EXAMHUB_LIVECLASS_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-class';window.EXAMHUB_LIVECONTROL_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/swift-endpoint';</script><script>
 (function(){
  const $=id=>document.getElementById(id);
  let room=null,role=null,activeClass=null,pollTimer=null,knownLiveIds=new Set(),notificationReady=false,leaving=false,lastChat=0,meterTimer=null,clockTimer=null,startedAt=0,commentCount=0,micWarned=false,micPeak=0,micOnSince=0,studentMicReady=false,roomName='';
@@ -5952,9 +5951,10 @@ setTimeout(()=>{
  async function loadClasses(){
    const box=$('liveClassList');if(!box)return;
    try{
-     const {data,error}=await window.supabaseClient.from('live_classes').select('id,title,subject,description,status,scheduled_at,created_at,created_by').in('status',['scheduled','live']).order('created_at',{ascending:false});
+     let {data,error}=await window.supabaseClient.from('live_classes').select('*').in('status',['scheduled','live']).order('created_at',{ascending:false});
      if(error)throw error;
-     if(!data?.length){box.className='empty-profile';box.innerHTML='<div class="empty-profile">There is no Live Class right now.</div>';return;}
+    if(!admin()&&Array.isArray(data)){const meId=window.currentProfile&&window.currentProfile.user_id;data=data.filter(c=>!Array.isArray(c.allowed_users)||!c.allowed_users.length||(meId&&c.allowed_users.indexOf(meId)>-1));}
+    if(!data?.length){box.className='empty-profile';box.innerHTML='<div class="empty-profile">There is no Live Class right now.</div>';return;}
      box.className='';
      const a=admin(),me=window.currentProfile&&window.currentProfile.user_id;
      box.innerHTML=data.map(c=>{
@@ -6016,9 +6016,10 @@ setTimeout(()=>{
   async function checkBlocked(id){
     try{
       const me=window.currentProfile&&window.currentProfile.user_id;if(!me)return;
+      const lc=await window.supabaseClient.from('live_classes').select('allowed_users').eq('id',id).maybeSingle();const al=lc&&lc.data&&lc.data.allowed_users;if(Array.isArray(al)&&al.length&&al.indexOf(me)<0)throw new Error('This live class is only for selected students.');
       const r=await window.supabaseClient.from('live_blocks').select('blocked_until').eq('class_id',String(id)).eq('user_id',me).eq('kind','block').gt('blocked_until',new Date().toISOString()).limit(1);
       if(!r.error&&r.data&&r.data.length)throw new Error('You are blocked from this live class until '+hhmm(r.data[0].blocked_until)+'.');
-    }catch(e){if(/blocked/i.test(e.message))throw e;}
+    }catch(e){if(/blocked|selected students/i.test(e.message))throw e;}
   }
   /* comments floating over the video (like Facebook Live) */
   function pushOverlay(boxId,name,text,kind){
@@ -6267,7 +6268,7 @@ setTimeout(()=>{
         try{
           const up=await ctl('student_token',{class_id:id,token:data.token});
           if(up&&up.token){data.token=up.token;if(up.livekit_url)data.livekit_url=up.livekit_url;data._mic=true;}
-        }catch(e){if(/blocked/i.test(e.message))throw e;console.debug('live-control not available:',e.message);}
+        }catch(e){if(/blocked|selected students/i.test(e.message))throw e;console.debug('live-control not available:',e.message);}
       }
       activeClass=id;await connectRoom(data,teacher);
       if(!teacher){try{window.__drLiveJoined&&window.__drLiveJoined(id);}catch(e){}}
@@ -6412,7 +6413,7 @@ setTimeout(()=>{
  }
 
  /* ---------- wiring ---------- */
- $('liveCreateForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!admin())return;const btn=$('liveCreateForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Starting…';try{const r=await api('create',{title:$('liveTitle').value.trim(),subject:$('liveSubject').value.trim(),description:$('liveDescription').value.trim()});$('liveCreateForm').reset();activeClass=r.class_id;try{if(typeof sendArbijoyPushEvent==='function')void sendArbijoyPushEvent({event:'live_started',title:$('liveTitle').value||r.title||'Live class',subject:r.subject||'',class_id:r.class_id});}catch(e){}await connectRoom(r,true);}catch(err){alert('Could not create class: '+err.message);showList();}finally{btn.disabled=false;btn.textContent='Create & Start Live';}});
+ $('liveCreateForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!admin())return;const btn=$('liveCreateForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Starting…';try{const r=await api('create',{title:$('liveTitle').value.trim(),subject:$('liveSubject').value.trim(),description:$('liveDescription').value.trim()});try{await (window.drLiveAllow&&window.drLiveAllow(r.class_id));}catch(e){}try{await (window.drLiveAllow&&window.drLiveAllow(r.class_id));}catch(e){}$('liveCreateForm').reset();activeClass=r.class_id;try{if(typeof sendArbijoyPushEvent==='function')void sendArbijoyPushEvent({event:'live_started',title:$('liveTitle').value||r.title||'Live class',subject:r.subject||'',class_id:r.class_id});}catch(e){}await connectRoom(r,true);}catch(err){alert('Could not create class: '+err.message);showList();}finally{btn.disabled=false;btn.textContent='Create & Start Live';}});
  $('refreshLiveClasses')?.addEventListener('click',loadClasses);
  $('liveSoundBtn')?.addEventListener('click',async()=>{try{await room.startAudio();}catch(e){}
       studentMicReady=!!data._mic;syncStudentMic();$('liveSoundBtn').hidden=room?room.canPlaybackAudio!==false:true;$('liveAudioSink').querySelectorAll('audio').forEach(a=>{const p=a.play();if(p&&p.catch)p.catch(()=>{});});});
@@ -6442,9 +6443,9 @@ setTimeout(()=>{
  async function checkLiveNotifications(){
    if(!window.supabaseClient||!window.currentProfile)return;
    try{
-     const {data,error}=await window.supabaseClient.from('live_classes').select('id,title,subject,status,created_by').eq('status','live');
+     const {data,error}=await window.supabaseClient.from('live_classes').select('*').eq('status','live');
      if(error)throw error;
-     const liveClasses=data||[];
+     const liveClasses=(data||[]).filter(c=>{const p=window.currentProfile;if(p&&p.is_admin)return true;const m=p&&p.user_id;return !Array.isArray(c.allowed_users)||!c.allowed_users.length||(m&&c.allowed_users.indexOf(m)>-1);});
      setLiveDrawerState(liveClasses.length>0);
      const own=window.currentProfile.user_id||window.currentProfile.id;
      liveClasses.forEach(c=>{
@@ -9975,6 +9976,9 @@ html:is([data-accent="green"],[data-accent="purple"],[data-accent="teal"],[data-
 
 
 
+
+
+
 <style id="v50-premium">
 /* =====================================================================
    v50 · premium study-platform layer
@@ -10468,6 +10472,53 @@ html:root:root body .side-drawer .drawer-nav button:hover{transform:translateX(-
 html:root:root body .side-drawer{padding:0!important}
 html:root:root body .side-drawer .drawer-head{margin:0 0 10px!important}
 
+/* =====================================================================
+   v50d · navbar in 2 lines, readable buttons, wrong-answer extras, live audience
+   ===================================================================== */
+/* every top-bar button keeps readable text on any theme */
+html:root:root body .account-area .account-btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+html:root:root body .account-area .account-btn:not(#profileBtn):not(.nav-assign):not(#authActionBtn):not(#navAnnounceBtn){color:var(--dr-ink,#1a1830)!important;-webkit-text-fill-color:var(--dr-ink,#1a1830)!important}
+/* red assignment button (a student has new work / the teacher has submissions to check) */
+html:root:root body .account-area .account-btn.nav-assign:not(#profileBtn):not(#navAnnounceBtn):not(.calm){background:linear-gradient(135deg,#ef4444,#dc2626)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid transparent!important;box-shadow:0 12px 24px -10px rgba(239,68,68,.9)!important;animation:asPulse 1.8s ease-in-out infinite}
+html:root:root body .account-area .account-btn.nav-assign:not(#profileBtn):not(#navAnnounceBtn):not(.calm) *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html:root:root body .account-area .account-btn.nav-assign:not(#profileBtn):not(#navAnnounceBtn):not(.calm) .as-count{background:#fff;color:#dc2626!important;-webkit-text-fill-color:#dc2626!important}
+html:root:root body .account-area .account-btn.nav-assign.calm:not(#profileBtn):not(#navAnnounceBtn){animation:none;background:color-mix(in srgb,var(--dr-card,#fff) 88%,transparent)!important;color:var(--dr-ink,#1a1830)!important;-webkit-text-fill-color:var(--dr-ink,#1a1830)!important;border:1px solid var(--dr-line,#e2d4b4)!important;box-shadow:none!important}
+html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display:none}
+/* phones: buttons wrap into neat rows of three, so nothing is squeezed */
+@media(max-width:700px){
+ html:root:root body .account-area .account-btn:not(#profileBtn){flex:1 1 calc(33.333% - 6px)!important;min-width:calc(33.333% - 6px)!important;max-width:100%;font-size:12.5px!important;padding:6px 6px!important;min-height:40px!important}
+ html:root:root body .account-area .account-btn.nav-inbox{flex:0 0 52px!important;min-width:52px!important}
+ html:root:root body .account-area #navAnnounceBtn{flex:1 1 calc(33.333% - 6px)!important}
+ html:root:root body .account-area .account-btn.nav-assign{flex:1 1 calc(50% - 6px)!important;min-width:calc(50% - 6px)!important}
+ html:root:root body .account-area #themeToggleLabel{display:inline!important}
+}
+/* tablets / laptops: also allow two lines instead of squeezing */
+@media(min-width:701px) and (max-width:1099px){
+ html:root:root body .account-area .account-btn:not(#profileBtn){flex:1 1 110px!important;min-width:104px!important}
+ html:root:root body .account-area .account-btn.nav-inbox{flex:0 0 52px!important;min-width:52px!important}
+}
+@media(min-width:1100px){
+ html:root:root body .topbar-inner{flex-wrap:wrap!important}
+ html:root:root body .account-area{flex-wrap:wrap;max-width:58%;justify-content:flex-end}
+}
+
+/* wrong answers: older attempts */
+.ws-old{font-style:normal;font-size:11px;font-weight:900;padding:2px 9px;border-radius:99px;background:#fef3c7;color:#78350f;margin-left:6px}
+.ws-group small{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--dr-muted,#5a5645);line-height:1.4}
+.ws-qh em.chk{background:#6366f1}
+
+/* live: choose students */
+.live-aud{margin:6px 0 10px}.live-aud>label{display:block;font-weight:800;font-size:13.5px}
+.live-aud select{width:100%;margin-top:6px}
+@media(max-width:700px){
+ .ad-cards{grid-template-columns:1fr 1fr;gap:10px}
+ html:root:root body .ac-card{min-height:128px;padding:14px 12px 12px!important;border-radius:20px!important;gap:4px}
+ .ac-ic{width:42px;height:42px;border-radius:14px;font-size:22px}
+ .ac-card span{font-size:14px;margin-top:4px}.ac-card small{font-size:11px}
+ .ac-go{opacity:1;transform:none;font-size:16px;right:10px;bottom:8px}
+ .ad-center{padding:16px!important}
+}
+
 </style>
 <script id="v50-premium-js">
 (function(){
@@ -10729,46 +10780,61 @@ html:root:root body .side-drawer .drawer-head{margin:0 0 10px!important}
  function fmtDate(v){try{return new Date(v).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}catch(e){return '';}}
 
  /* ---- every incorrect answer, shown like the exam ---- */
- function wrongItems(d){
-  const items=[];let old=0;
+ function localAnswers(r,uid){
+  try{
+   const k=window.drExamKeyFor?window.drExamKeyFor(r.subject,r.chapter,r.exam):null;
+   if(k){const v=JSON.parse(localStorage.getItem('drAns_'+uid+'_'+k)||'null');if(Array.isArray(v))return v;}
+   const pre='drAns_'+uid+'_';
+   for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key&&key.indexOf(pre)===0){const q=key.slice(pre.length).split('|||');
+     if(q.length===3&&q[0]===r.subject&&q[2]===r.exam&&window.drNormCh&&window.drNormCh(q[1])===window.drNormCh(r.chapter)){const v=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(v))return v;}}
+   }
+  }catch(e){}
+  return null;
+ }
+ function wrongItems(d,uid){
+  const items=[],olds=[];
   (d.rows||[]).forEach(r=>{
    const ex=examOf(r);if(!ex)return;
-   if(!Array.isArray(r.answers)){if((Number(r.total)||0)>(Number(r.correct)||0))old++;return;}
-   (ex.questions||[]).forEach((q,i)=>{const a=r.answers[i];if(a===q.answer)return;items.push({r,q,i,a:(a===null||a===undefined)?null:a});});
+   const ans=Array.isArray(r.answers)?r.answers:localAnswers(r,uid);
+   if(!ans){if((Number(r.total)||0)>(Number(r.correct)||0))olds.push({r,ex,wrong:(Number(r.total)||0)-(Number(r.correct)||0)});return;}
+   (ex.questions||[]).forEach((q,i)=>{const a=ans[i];if(a===q.answer)return;items.push({r,q,i,a:(a===null||a===undefined)?null:a});});
   });
-  return {items,old};
+  return {items,olds};
  }
- function openWrong(d,who){
+ function openWrong(d,who,uid){
   let sh=$('wrongSheet');
   if(!sh){
    sh=document.createElement('div');sh.id='wrongSheet';sh.hidden=true;
    sh.innerHTML='<div class="ws-back"></div><div class="ws-panel" role="dialog" aria-label="Incorrect answers"><div class="ws-head"><div><b id="wsTitle">Incorrect answers</b><span id="wsSub"></span></div><button type="button" id="wsClose" aria-label="Close">✕</button></div><div class="ws-chips" id="wsChips"></div><div class="ws-list" id="wsList"></div></div>';
    document.body.appendChild(sh);
-   sh.querySelector('.ws-back').addEventListener('click',()=>{sh.hidden=true;document.documentElement.classList.remove('ws-open');});
-   $('wsClose').addEventListener('click',()=>{sh.hidden=true;document.documentElement.classList.remove('ws-open');});
-   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden){sh.hidden=true;document.documentElement.classList.remove('ws-open');}});
+   const shut=()=>{sh.hidden=true;document.documentElement.classList.remove('ws-open');};
+   sh.querySelector('.ws-back').addEventListener('click',shut);$('wsClose').addEventListener('click',shut);
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden)shut();});
   }
-  const {items,old}=wrongItems(d),wrong=items.filter(x=>x.a!==null),skipped=items.filter(x=>x.a===null);
+  const {items,olds}=wrongItems(d,uid),wrong=items.filter(x=>x.a!==null),skipped=items.filter(x=>x.a===null);
+  const oldQs=[];olds.forEach(o=>{(o.ex.questions||[]).forEach((q,i)=>oldQs.push({r:o.r,q,i,a:undefined,old:true,wrongN:o.wrong}));});
   $('wsTitle').textContent=(who?who+' · ':'')+'Incorrect answers';
-  $('wsSub').textContent=items.length+' to review'+(old?' · '+old+' older attempt'+(old===1?'':'s')+' without saved answers':'');
-  let mode='all';
+  $('wsSub').textContent=(wrong.length+skipped.length)+' to review'+(olds.length?' · '+olds.length+' older attempt'+(olds.length===1?'':'s')+' (your choices were not saved)':'');
+  let mode=(items.length||!olds.length)?'all':'old';
   const tags=['A','B','C','D'];
   function draw(){
    const list=$('wsList');list.innerHTML='';
-   const shown=mode==='wrong'?wrong:mode==='skip'?skipped:items;
-   $('wsChips').innerHTML='<button type="button" data-m="all" class="'+(mode==='all'?'on':'')+'">All ('+items.length+')</button><button type="button" data-m="wrong" class="'+(mode==='wrong'?'on':'')+'">✘ Wrong ('+wrong.length+')</button><button type="button" data-m="skip" class="'+(mode==='skip'?'on':'')+'">— Not answered ('+skipped.length+')</button>';
-   $('wsChips').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;draw();}));
-   if(!shown.length){list.innerHTML='<div class="px-empty">'+(items.length?'Nothing in this filter.':'No incorrect answers to show yet 🎉'+(old?' (older attempts did not save the chosen answers).':''))+'</div>';return;}
+   const shown=mode==='wrong'?wrong:mode==='skip'?skipped:mode==='old'?oldQs:items.concat(oldQs);
+   $('wsChips').innerHTML='<button type="button" data-m="all" class="'+(mode==='all'?'on':'')+'">All</button><button type="button" data-m="wrong" class="'+(mode==='wrong'?'on':'')+'">✘ Wrong ('+wrong.length+')</button><button type="button" data-m="skip" class="'+(mode==='skip'?'on':'')+'">— Not answered ('+skipped.length+')</button>'+(olds.length?'<button type="button" data-m="old" class="'+(mode==='old'?'on':'')+'">🕘 Older attempts ('+olds.length+')</button>':'');
+   $('wsChips').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;draw();$('wsList').scrollTop=0;}));
+   if(!shown.length){list.innerHTML='<div class="px-empty">No incorrect answers to show yet 🎉</div>';return;}
    let last='';
    shown.forEach(x=>{
     const key=x.r.subject+'|'+x.r.chapter+'|'+x.r.exam+'|'+x.r.attempted_at;
-    if(key!==last){last=key;const h=document.createElement('div');h.className='ws-group';h.innerHTML='<b>'+esc(x.r.exam)+'</b><span>'+esc(plain(x.r.subject))+' · '+esc(x.r.chapter)+' · '+esc(fmtDate(x.r.attempted_at))+'</span>';list.appendChild(h);}
+    if(key!==last){last=key;const h=document.createElement('div');h.className='ws-group';h.innerHTML='<b>'+esc(x.r.exam)+(x.old?' <em class="ws-old">older attempt · '+x.wrongN+' wrong</em>':'')+'</b><span>'+esc(plain(x.r.subject))+' · '+esc(x.r.chapter)+' · '+esc(fmtDate(x.r.attempted_at))+'</span>'+(x.old?'<small>Your chosen answers were not saved for this attempt, so every question is shown with its correct answer.</small>':'');list.appendChild(h);}
     const c=document.createElement('div');c.className='ws-q';
-    const head=document.createElement('div');head.className='ws-qh';head.innerHTML='<b>Question '+(x.i+1)+'</b><em class="'+(x.a===null?'skip':'bad')+'">'+(x.a===null?'— Not answered':'✘ Wrong')+'</em>';
+    const head=document.createElement('div');head.className='ws-qh';head.innerHTML='<b>Question '+(x.i+1)+'</b>'+(x.old?'<em class="chk">Check answer</em>':'<em class="'+(x.a===null?'skip':'bad')+'">'+(x.a===null?'— Not answered':'✘ Wrong')+'</em>');
     const qt=document.createElement('div');qt.className='ws-qt';qt.textContent=x.q.q;
     c.append(head,qt);
     (x.q.options||[]).forEach((o,k)=>{
-     const row=document.createElement('div');let cls='ws-o';let flag='';
+     const row=document.createElement('div');let cls='ws-o',flag='';
      if(k===x.q.answer){cls+=' ok';flag='Correct answer';}
      if(x.a===k){cls+=' bad';flag='Your answer';}
      row.className=cls;row.innerHTML='<span class="t">'+tags[k]+'</span><span class="x">'+o+'</span>'+(flag?'<em>'+flag+'</em>':'');c.appendChild(row);
@@ -10829,7 +10895,7 @@ html:root:root body .side-drawer .drawer-head{margin:0 0 10px!important}
    +'<div class="profile-card"><h3>📅 Exam activity</h3>'+activityHtml(d)+'</div>'
    +'<div class="profile-card"><h3>📊 Subject strength</h3>'+sub+'</div>';
   $('pxRatioBtn').addEventListener('click',()=>{const b=$('pxRatioBox');b.hidden=!b.hidden;$('pxRatioBtn').classList.toggle('open',!b.hidden);});
-  $('pxWrongBtn').addEventListener('click',()=>openWrong(d,opts.name));
+  $('pxWrongBtn').addEventListener('click',()=>openWrong(d,opts.name,opts.uid));
   return a;
  }
  async function fillTasks(d,uid,asAdmin){
@@ -10923,7 +10989,7 @@ html:root:root body .side-drawer .drawer-head{margin:0 0 10px!important}
   let box=$('profExtras');
   if(!box){box=document.createElement('div');box.id='profExtras';const st=host.querySelector('.profile-stats');if(st&&st.parentNode)st.parentNode.insertBefore(box,st.nextSibling);else host.appendChild(box);}
   const d=await loadUser(uid,true);
-  renderProfile(box,d,{});fillTasks(d,uid,false);
+  renderProfile(box,d,{uid:uid});fillTasks(d,uid,false);
  }
  (function(){
   const h=$('screen-profile');if(!h)return;
@@ -10939,7 +11005,7 @@ html:root:root body .side-drawer .drawer-head{margin:0 0 10px!important}
   box.innerHTML='<div class="profile-card"><div class="hx-tile skel" style="height:140px"></div></div>';
   const d=await loadUser(uid,true);
   let name='';try{name=($('adminUserUsername')||{}).textContent||'';}catch(e){}
-  renderProfile(box,d,{admin:true,name:name});
+  renderProfile(box,d,{admin:true,name:name,uid:uid});
   /* the slot id is reused: make sure only this page's slot is filled */
   const slot=box.querySelector('#tkSlot');if(slot)slot.id='tkSlotAdmin';
   const prev=$('tkSlot');
@@ -11251,24 +11317,40 @@ html:root:root body .side-drawer .drawer-head{margin:0 0 10px!important}
   const ann=$('navAnnounceBtn');
   const a=document.createElement('button');a.type='button';a.id='navAssignBtn';a.className='account-btn nav-assign';a.hidden=true;
   a.innerHTML='<span class="an-ic">📝</span><span class="an-tx">Assignment</span><b class="as-count">0</b>';
-  area.insertBefore(a,ann||null);a.addEventListener('click',()=>openAssign());
+  area.insertBefore(a,ann||null);a.addEventListener('click',()=>{if(isAdm()&&window.drAssignAdmin)window.drAssignAdmin.open();else openAssign();});
   const i=document.createElement('button');i.type='button';i.id='navInboxBtn';i.className='account-btn nav-inbox';i.hidden=true;i.setAttribute('aria-label','Notifications');
   i.innerHTML='<span class="an-ic">📬</span><b class="in-count" hidden>0</b>';
   area.insertBefore(i,ann||null);i.addEventListener('click',e=>{e.stopPropagation();toggleInbox();});
  }
+ let ADM={pending:0};
+ async function pollAdminPending(){
+  if(!isAdm()||!sb()){ADM.pending=0;return;}
+  try{
+   const r=await sb().from('task_completions').select('id,username,requested_at',{count:'exact'}).eq('status','pending').order('requested_at',{ascending:false}).limit(20);
+   if(!r.error){
+    const n=r.count!=null?r.count:(r.data||[]).length,key='drAdmSeenSub',seen=localStorage.getItem(key);
+    if(seen){(r.data||[]).filter(x=>x.requested_at>seen).slice(0,3).forEach(x=>{try{toast('📥 New assignment submission from '+(x.username||'a student'),'info',5600);}catch(e){}});}
+    if(r.data&&r.data[0])localStorage.setItem(key,r.data[0].requested_at);else if(!seen)localStorage.setItem(key,new Date().toISOString());
+    ADM.pending=n;
+   }
+  }catch(e){}
+ }
  function paintNav(){
   ensureNavBtns();
   const p=me(),a=$('navAssignBtn'),i=$('navInboxBtn');if(!a||!i)return;
-  const student=!!(p&&!p.is_admin),n=asPending();
-  a.hidden=!(student&&n>0);a.querySelector('.as-count').textContent=n;
-  i.hidden=!student;
+  const admin=!!(p&&p.is_admin),student=!!(p&&!p.is_admin),n=admin?ADM.pending:asPending();
+  const cnt=a.querySelector('.as-count');
+  if(admin){a.hidden=false;a.classList.toggle('calm',n===0);a.querySelector('.an-tx').textContent='Assignments';}
+  else{a.hidden=!(student&&n>0);a.classList.remove('calm');a.querySelector('.an-tx').textContent='Assignment';}
+  cnt.textContent=n;cnt.hidden=!(n>0);
+  i.hidden=!p;
   const un=NT.rows.filter(r=>!r.read_at).length,ic=i.querySelector('.in-count');ic.hidden=!un;ic.textContent=un>9?'9+':un;i.classList.toggle('has-new',un>0);
   document.querySelectorAll('.drawer-as-count').forEach(b=>{b.hidden=!(student&&n>0);b.textContent=n;});
   const da=$('drawerAssign');if(da)da.hidden=!student;
   const dn=$('drawerInbox');if(dn)dn.hidden=!student;
  }
  async function pollAssign(){
-  await loadAssign(true);
+  await loadAssign(true);await pollAdminPending();
   /* announce brand-new assignments once */
   try{
    const key='drSeenAssign',seen=JSON.parse(localStorage.getItem(key)||'null'),ids=AS.list.map(t=>t.id);
@@ -11362,7 +11444,7 @@ html:root:root body .side-drawer .drawer-head{margin:0 0 10px!important}
  /* ================= 12. in-app notifications (inbox) ================= */
  let NT={rows:[]};
  async function pollNotifs(){
-  const p=me();if(!p||p.is_admin||!sb()){NT.rows=[];paintNav();return;}
+  const p=me();if(!p||!sb()){NT.rows=[];paintNav();return;}
   try{
    const r=await sb().from('user_notifications').select('*').order('created_at',{ascending:false}).limit(30);
    if(!r.error&&Array.isArray(r.data)){
@@ -11379,13 +11461,13 @@ html:root:root body .side-drawer .drawer-head{margin:0 0 10px!important}
  function ago(v){const s=Math.max(1,Math.round((Date.now()-new Date(v).getTime())/1000));if(s<60)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago';}
  function drawInbox(){
   const pop=$('inboxPop');if(!pop)return;const rows=NT.rows;
-  const ic={assignment:'📝',marks:'🏅',points:'⭐',info:'🔔'};
+  const ic={assignment:'📝',marks:'🏅',points:'⭐',submission:'📥',info:'🔔'};
   pop.innerHTML='<div class="ib-head"><b>Notifications</b><button type="button" id="ibAll">Mark all read</button></div><div class="ib-list">'+(rows.length?rows.map(r=>'<button type="button" class="ib-item'+(r.read_at?'':' new')+'" data-id="'+esc(r.id)+'" data-l="'+esc(r.link)+'"><i>'+(ic[r.kind]||'🔔')+'</i><div><b>'+esc(r.title)+'</b><span>'+esc(r.body)+'</span><em>'+ago(r.created_at)+'</em></div></button>').join(''):'<div class="px-empty">Nothing yet. Marks, points and new assignments will show up here.</div>')+'</div>';
   $('ibAll').addEventListener('click',async()=>{await sb().from('user_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);pollNotifs();});
   pop.querySelectorAll('.ib-item').forEach(b=>b.addEventListener('click',async()=>{
    pop.hidden=true;
    try{await sb().from('user_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.id);}catch(e){}
-   const l=b.dataset.l;if(l==='assignments')openAssign();else if(l==='profile'&&typeof showProfile==='function')showProfile();
+   const l=b.dataset.l;if(l==='assignments')openAssign();else if(l==='admin-assign'&&window.drAssignAdmin)window.drAssignAdmin.open();else if(l==='profile'&&typeof showProfile==='function')showProfile();
    pollNotifs();
   }));
  }
@@ -11423,8 +11505,49 @@ html:root:root body .side-drawer .drawer-head{margin:0 0 10px!important}
  setInterval(()=>{pollAssign();pollNotifs();},30000);
  setTimeout(()=>{ensureNavBtns();enhanceDrawer();pollAssign();pollNotifs();},1800);
  let lastU='';setInterval(()=>{const p=me(),u=p?p.user_id:'';if(u!==lastU){lastU=u;AS.at=0;pollAssign();pollNotifs();}},1500);
+
+ /* ================= 15. live class: choose who can join ================= */
+ const LV={students:[],pick:new Set(),loaded:false};
+ async function loadLiveStudents(){
+  if(LV.loaded||!sb())return;
+  try{const r=await sb().from('profiles').select('user_id,username').eq('is_admin',false).order('username',{ascending:true}).limit(1000);LV.students=r.data||[];LV.loaded=true;}catch(e){}
+ }
+ function drawLivePicks(){
+  const box=$('livePicks');if(!box)return;const q=(($('liveFind')||{}).value||'').trim().toLowerCase();box.innerHTML='';
+  LV.students.filter(s=>!q||(s.username||'').toLowerCase().indexOf(q)>-1).forEach(s=>{
+   const l=document.createElement('label');l.className='tk-pick'+(LV.pick.has(s.user_id)?' on':'');
+   const cb=document.createElement('input');cb.type='checkbox';cb.checked=LV.pick.has(s.user_id);
+   cb.addEventListener('change',()=>{cb.checked?LV.pick.add(s.user_id):LV.pick.delete(s.user_id);l.classList.toggle('on',cb.checked);$('livePickCount').textContent=LV.pick.size+' selected';});
+   const sp=document.createElement('span');sp.textContent=s.username||'Student';l.append(cb,sp);box.appendChild(l);
+  });
+  $('livePickCount').textContent=LV.pick.size+' selected';
+ }
+ function buildLiveAudience(){
+  const form=$('liveCreateForm');if(!form||$('liveWho'))return;
+  const btn=form.querySelector('button[type="submit"]');
+  const wrap=document.createElement('div');wrap.className='full live-aud';
+  wrap.innerHTML='<label>Who can join this class?<select id="liveWho"><option value="all">Every student</option><option value="some">Chosen students (select one or more)</option></select></label><div id="livePickWrap" hidden><div class="tk-pickbar"><input id="liveFind" type="search" placeholder="🔎 Search student…"><button type="button" class="btn btn-ghost" id="liveAll">Select all</button><button type="button" class="btn btn-ghost" id="liveNone">Clear</button><span class="pending-count" id="livePickCount">0 selected</span></div><div id="livePicks" class="tk-picks"></div></div>';
+  form.insertBefore(wrap,btn);
+  $('liveWho').addEventListener('change',async()=>{const some=$('liveWho').value==='some';$('livePickWrap').hidden=!some;if(some){await loadLiveStudents();drawLivePicks();}});
+  $('liveFind').addEventListener('input',drawLivePicks);
+  $('liveAll').addEventListener('click',()=>{LV.students.forEach(s=>LV.pick.add(s.user_id));drawLivePicks();});
+  $('liveNone').addEventListener('click',()=>{LV.pick.clear();drawLivePicks();});
+  /* do not start a class for "chosen students" when nobody is chosen */
+  form.addEventListener('submit',e=>{if($('liveWho').value==='some'&&!LV.pick.size){e.preventDefault();e.stopImmediatePropagation();try{toast('Choose at least one student, or pick "Every student".','warning',3400);}catch(x){}}},true);
+ }
+ /* called right after the class is created (see the patch in the live code) */
+ window.drLiveAllow=async function(classId){
+  const w=$('liveWho');if(!w||w.value!=='some')return;
+  const ids=[...LV.pick];
+  try{
+   const r=await sb().from('live_classes').update({allowed_users:ids}).eq('id',classId);
+   if(r.error)throw r.error;
+   try{toast('🎯 Only the '+ids.length+' chosen student'+(ids.length===1?'':'s')+' can join this class','success',4200);}catch(e){}
+  }catch(e){try{toast(/column|allowed_users/i.test(String(e.message||e))?'Run setup-v52.sql in Supabase to limit a class to chosen students.':'Could not limit the class: '+(e.message||e),'error',5000);}catch(x){}}
+  LV.pick.clear();w.value='all';$('livePickWrap').hidden=true;
+ };
  /* ================= boot ================= */
- function boot(){buildHome();onScroll();buildPalette();wrapStart();}
+ function boot(){buildHome();onScroll();buildPalette();wrapStart();buildTasksPage();buildAdminDash();ensureNavBtns();enhanceDrawer();buildLiveAudience();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
