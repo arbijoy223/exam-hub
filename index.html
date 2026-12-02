@@ -5860,7 +5860,8 @@ setTimeout(()=>{
 @media(max-width:600px){.chat-thread{padding:10px;max-height:55vh}.chat-bubble{max-width:90%;font-size:14px}.chat-compose{gap:6px}.chat-compose button{padding:10px}}
 </style>
 
-<script>window.EXAMHUB_LIVECLASS_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-class';window.EXAMHUB_LIVECONTROL_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/swift-endpoint';</script><script>
+<script>window.EXAMHUB_LIVECLASS_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-class';window.EXAMHUB_LIVECONTROL_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-control';</script>
+<script>
 (function(){
  const $=id=>document.getElementById(id);
  let room=null,role=null,activeClass=null,pollTimer=null,knownLiveIds=new Set(),notificationReady=false,leaving=false,lastChat=0,meterTimer=null,clockTimer=null,startedAt=0,commentCount=0,micWarned=false,micPeak=0,micOnSince=0,studentMicReady=false,roomName='';
@@ -6538,148 +6539,6 @@ setTimeout(()=>{
 
 
 </div>
-
-
-<style id="navbar-one-row-refinement">
-/* NAVBAR ONLY: keep the four primary actions on one flexible row. */
-html:root:root body .account-area{
-  display:flex!important;
-  flex-wrap:nowrap!important;
-  align-items:center!important;
-  justify-content:flex-end!important;
-  gap:clamp(4px,.65vw,9px)!important;
-  min-width:0!important;
-}
-html:root:root body .account-area .account-btn{
-  flex:0 1 auto!important;
-  min-width:0!important;
-  max-width:100%!important;
-  white-space:nowrap!important;
-  overflow:hidden!important;
-  text-overflow:ellipsis!important;
-}
-html:root:root body .account-area #enableNotificationsBtn{order:1!important;flex:.82 1 0!important}
-html:root:root body .account-area #authActionBtn{order:2!important;flex:1 1 0!important}
-html:root:root body .account-area #themeToggleBtn{order:3!important;flex:.82 1 0!important}
-html:root:root body .account-area #navAnnounceBtn{order:4!important;flex:1.18 1 0!important;position:relative!important}
-
-/* Desktop/tablet: one navbar line, no horizontal scrolling or wrapped action buttons. */
-@media (min-width:701px){
-  html:root:root body .topbar-inner{
-    display:flex!important;
-    flex-wrap:nowrap!important;
-    align-items:center!important;
-    gap:clamp(7px,1vw,14px)!important;
-    min-width:0!important;
-  }
-  html:root:root body .brand{flex:0 1 270px!important;min-width:170px!important}
-  html:root:root body .nav-search-wrap{flex:1 1 150px!important;min-width:90px!important}
-  html:root:root body .account-area{flex:0 1 auto!important}
-  html:root:root body .account-area .account-btn{padding:10px clamp(7px,.8vw,13px)!important;font-size:clamp(11px,1vw,13px)!important}
-  html:root:root body .menu-trigger{flex:0 0 42px!important;width:42px!important;order:12!important}
-}
-@media (min-width:701px) and (max-width:900px){
-  html:root:root body .nav-search-wrap{display:none!important}
-  html:root:root body .brand{flex:1 1 auto!important}
-}
-
-/* Phones: hamburger + brand stay together; search sits above a single action row.
-   Duplicate navigation links remain available from the drawer, avoiding extra rows. */
-@media (max-width:700px){
-  html:root:root body .topbar-inner{
-    display:flex!important;
-    flex-wrap:wrap!important;
-    align-items:center!important;
-    gap:7px!important;
-    padding:9px 10px!important;
-    overflow-x:clip!important;
-  }
-  html:root:root body .menu-trigger{
-    order:0!important;
-    flex:0 0 38px!important;
-    width:38px!important;
-    height:42px!important;
-    min-height:42px!important;
-    margin:0!important;
-  }
-  html:root:root body .brand{
-    order:1!important;
-    flex:1 1 calc(100% - 46px)!important;
-    min-width:0!important;
-    padding:5px 9px!important;
-    gap:8px!important;
-  }
-  html:root:root body .brand .seal{
-    width:42px!important;height:42px!important;flex:0 0 42px!important;
-  }
-  html:root:root body .brand-text{font-size:clamp(15px,4.8vw,21px)!important}
-  html:root:root body .brand-sub{font-size:10px!important}
-  html:root:root body .nav-search-wrap{
-    order:2!important;
-    display:flex!important;
-    flex:1 1 100%!important;
-    width:100%!important;
-    max-width:none!important;
-    min-width:0!important;
-    height:42px!important;
-  }
-  html:root:root body .account-area{
-    order:3!important;
-    display:flex!important;
-    flex:1 1 100%!important;
-    width:100%!important;
-    max-width:none!important;
-    min-width:0!important;
-    flex-wrap:nowrap!important;
-    justify-content:stretch!important;
-    align-items:stretch!important;
-    gap:6px!important;
-    overflow:visible!important;
-  }
-  html:root:root body .account-area .account-btn{
-    display:inline-flex!important;
-    flex:1 1 0!important;
-    width:auto!important;
-    min-width:0!important;
-    max-width:none!important;
-    min-height:40px!important;
-    height:40px!important;
-    margin:0!important;
-    padding:6px 3px!important;
-    border-radius:11px!important;
-    font-size:clamp(9px,2.8vw,11.5px)!important;
-    line-height:1.1!important;
-    white-space:nowrap!important;
-    overflow:hidden!important;
-    text-overflow:ellipsis!important;
-    justify-content:center!important;
-    gap:3px!important;
-  }
-  /* Compact Notify; flex shares its freed space automatically when hidden. */
-  html:root:root body .account-area #enableNotificationsBtn{flex:.82 1 0!important}
-  html:root:root body .account-area #authActionBtn{flex:1 1 0!important}
-  html:root:root body .account-area #themeToggleBtn{flex:.82 1 0!important}
-  html:root:root body .account-area #navAnnounceBtn{flex:1.18 1 0!important}
-  html:root:root body .account-area #themeToggleLabel{display:inline!important}
-  html:root:root body .nav-break{display:none!important}
-  /* These destinations are already present in the hamburger drawer. */
-  html:root:root body .account-area #navHomeBtn,
-  html:root:root body .account-area #navStudyBtn,
-  html:root:root body .account-area #navLiveBtn,
-  html:root:root body .account-area #navMessagesBtn,
-  html:root:root body .account-area #adminBtn,
-  html:root:root body .account-area #profileBtn{display:none!important}
-}
-@media (max-width:360px){
-  html:root:root body .account-area{gap:4px!important}
-  html:root:root body .account-area .account-btn{font-size:9px!important;padding-left:2px!important;padding-right:2px!important}
-  html:root:root body .account-area #themeToggleLabel{display:none!important}
-}
-@media (prefers-reduced-motion:reduce){
-  html:root:root body #enableNotificationsBtn:not([hidden]){animation:none!important}
-}
-</style>
-
 </body>
 <style id="dribbble-theme-v8">
 /* ===== V8: Dribbble-inspired UI (visual layer only - no logic changed) ===== */
@@ -11461,7 +11320,7 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
   a.innerHTML='<span class="an-ic">📝</span><span class="an-tx">Assignment</span><b class="as-count">0</b>';
   area.insertBefore(a,ann||null);a.addEventListener('click',()=>{if(isAdm()&&window.drAssignAdmin)window.drAssignAdmin.open();else openAssign();});
   const i=document.createElement('button');i.type='button';i.id='navInboxBtn';i.className='account-btn nav-inbox';i.hidden=true;i.setAttribute('aria-label','Notifications');
-  i.innerHTML='<span class="an-ic">Notificaion</span><b class="in-count" hidden>0</b>';
+  i.innerHTML='<span class="an-ic">📬</span><b class="in-count" hidden>0</b>';
   area.insertBefore(i,ann||null);i.addEventListener('click',e=>{e.stopPropagation();toggleInbox();});
  }
  let ADM={pending:0};
