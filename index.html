@@ -3644,7 +3644,7 @@ function showChapters(subject){
     const card = document.createElement("button");
     card.className = "subject-card";
     card.style.setProperty("--card-accent", accentPalette[i % accentPalette.length]);
-    const examCount = Object.keys(examData[subject].chapters[chapterName].exams).filter(n=>isAdmin()||(!examData[subject].chapters[chapterName].exams[n]._adminHidden&&!examData[subject].chapters[chapterName].exams[n]._adminDeleted)).length;
+    const examCount = Object.keys(examData[subject].chapters[chapterName].exams).length;
     card.innerHTML = `
       <div class="card-icon">📚</div>
       <h3>${chapterName}</h3>
@@ -3666,7 +3666,7 @@ function showChapterHub(subject, chapter){
   $("hubSubtitle").textContent = subject;
   $("topSub").textContent = subject + " → " + chapter;
 
-  const examCount = Object.keys(examData[subject].chapters[chapter].exams).filter(n=>isAdmin()||(!examData[subject].chapters[chapter].exams[n]._adminHidden&&!examData[subject].chapters[chapter].exams[n]._adminDeleted)).length;
+  const examCount = Object.keys(examData[subject].chapters[chapter].exams).length;
   const materialCount = (materialsData[subject] && materialsData[subject][chapter]) ? materialsData[subject][chapter].length : 0;
   $("hubExamCount").textContent = isAdmin() ? `${bnNum(examCount)} answer keys` : `${bnNum(examCount)} exams`;
   $("hubMaterialCount").textContent = materialCount > 0 ? `${bnNum(materialCount)} files (PDF/video)` : "Not added yet";
@@ -3697,7 +3697,7 @@ async function showExams(subject, chapter){
   $("topSub").textContent = subject + " → " + chapter;
   const grid = $("examGrid");
   grid.innerHTML = '<div class="mat-empty">⏳ Loading exams...</div>';
-  const exams = Object.keys(examData[subject].chapters[chapter].exams).filter(n=>isAdmin()||(!examData[subject].chapters[chapter].exams[n]._adminHidden&&!examData[subject].chapters[chapter].exams[n]._adminDeleted));
+  const exams = Object.keys(examData[subject].chapters[chapter].exams);
   const written = await getActiveWrittenExams(subject,chapter);
   grid.innerHTML = "";
   exams.forEach((examName,i)=>{
@@ -5601,21 +5601,6 @@ window.addEventListener("popstate", async function(e){
     case "written-admin":
       showWrittenAdmin();
       break;
-    case "screen-admin-slider":
-    case "screen-admin-mcq-add":
-    case "screen-admin-materials":
-    case "screen-admin-mcq-history":
-    case "screen-admin-cq-history":
-    case "screen-admin-exam-data":
-    case "screen-admin-tasks": {
-      if(!isAdmin()) break;
-      hideAllScreens();
-      document.querySelectorAll('.wrap > section').forEach(function(sec){sec.hidden=true;});
-      const adminPage=document.getElementById(target.screen);
-      if(adminPage) adminPage.hidden=false;
-      if($("topSub")) $("topSub").textContent=(adminPage&&adminPage.querySelector('h2')&&adminPage.querySelector('h2').textContent)||'Admin Dashboard';
-      break;
-    }
     case "admin-user":
       if(target.userId) showAdminUserProfile(target.userId);
       break;
@@ -5875,7 +5860,8 @@ setTimeout(()=>{
 @media(max-width:600px){.chat-thread{padding:10px;max-height:55vh}.chat-bubble{max-width:90%;font-size:14px}.chat-compose{gap:6px}.chat-compose button{padding:10px}}
 </style>
 
-<script>window.EXAMHUB_LIVECLASS_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-class';window.EXAMHUB_LIVECONTROL_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/swift-endpoint';</script><script>
+<script>window.EXAMHUB_LIVECLASS_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-class';window.EXAMHUB_LIVECONTROL_FUNCTION_URL='https://mjsdwhwigzqzdtataaqy.supabase.co/functions/v1/live-control';</script>
+<script>
 (function(){
  const $=id=>document.getElementById(id);
  let room=null,role=null,activeClass=null,pollTimer=null,knownLiveIds=new Set(),notificationReady=false,leaving=false,lastChat=0,meterTimer=null,clockTimer=null,startedAt=0,commentCount=0,micWarned=false,micPeak=0,micOnSince=0,studentMicReady=false,roomName='';
@@ -6490,7 +6476,7 @@ setTimeout(()=>{
 <script id="admin-separated-pages">
 (function(){
  const $=id=>document.getElementById(id);
- function showPage(id,title){if(typeof hideAllScreens==='function')hideAllScreens();document.querySelectorAll('.wrap > section').forEach(x=>x.hidden=true);$(id).hidden=false;if($('topSub'))$('topSub').textContent=title;if(typeof pushScreen==='function')pushScreen(id,{});window.scrollTo({top:0,behavior:'smooth'});}
+ function showPage(id,title){if(typeof hideAllScreens==='function')hideAllScreens();document.querySelectorAll('.wrap > section').forEach(x=>x.hidden=true);$(id).hidden=false;if($('topSub'))$('topSub').textContent=title;window.scrollTo({top:0,behavior:'smooth'});}
  function moveHistoryCards(){
    const mcq=$('adminObjectiveHistory')?.closest('.profile-card'),cq=$('adminCqHistory')?.closest('.profile-card');
    if(mcq&&$('adminMcqHistoryPageContent')&&!$('adminMcqHistoryPageContent').contains(mcq))$('adminMcqHistoryPageContent').appendChild(mcq);
@@ -6553,148 +6539,6 @@ setTimeout(()=>{
 
 
 </div>
-
-
-<style id="navbar-one-row-refinement">
-/* NAVBAR ONLY: keep the four primary actions on one flexible row. */
-html:root:root body .account-area{
-  display:flex!important;
-  flex-wrap:nowrap!important;
-  align-items:center!important;
-  justify-content:flex-end!important;
-  gap:clamp(4px,.65vw,9px)!important;
-  min-width:0!important;
-}
-html:root:root body .account-area .account-btn{
-  flex:0 1 auto!important;
-  min-width:0!important;
-  max-width:100%!important;
-  white-space:nowrap!important;
-  overflow:hidden!important;
-  text-overflow:ellipsis!important;
-}
-html:root:root body .account-area #enableNotificationsBtn{order:1!important;flex:.82 1 0!important}
-html:root:root body .account-area #authActionBtn{order:2!important;flex:1 1 0!important}
-html:root:root body .account-area #themeToggleBtn{order:3!important;flex:.82 1 0!important}
-html:root:root body .account-area #navAnnounceBtn{order:4!important;flex:1.18 1 0!important;position:relative!important}
-
-/* Desktop/tablet: one navbar line, no horizontal scrolling or wrapped action buttons. */
-@media (min-width:701px){
-  html:root:root body .topbar-inner{
-    display:flex!important;
-    flex-wrap:nowrap!important;
-    align-items:center!important;
-    gap:clamp(7px,1vw,14px)!important;
-    min-width:0!important;
-  }
-  html:root:root body .brand{flex:0 1 270px!important;min-width:170px!important}
-  html:root:root body .nav-search-wrap{flex:1 1 150px!important;min-width:90px!important}
-  html:root:root body .account-area{flex:0 1 auto!important}
-  html:root:root body .account-area .account-btn{padding:10px clamp(7px,.8vw,13px)!important;font-size:clamp(11px,1vw,13px)!important}
-  html:root:root body .menu-trigger{flex:0 0 42px!important;width:42px!important;order:12!important}
-}
-@media (min-width:701px) and (max-width:900px){
-  html:root:root body .nav-search-wrap{display:none!important}
-  html:root:root body .brand{flex:1 1 auto!important}
-}
-
-/* Phones: hamburger + brand stay together; search sits above a single action row.
-   Duplicate navigation links remain available from the drawer, avoiding extra rows. */
-@media (max-width:700px){
-  html:root:root body .topbar-inner{
-    display:flex!important;
-    flex-wrap:wrap!important;
-    align-items:center!important;
-    gap:7px!important;
-    padding:9px 10px!important;
-    overflow-x:clip!important;
-  }
-  html:root:root body .menu-trigger{
-    order:0!important;
-    flex:0 0 38px!important;
-    width:38px!important;
-    height:42px!important;
-    min-height:42px!important;
-    margin:0!important;
-  }
-  html:root:root body .brand{
-    order:1!important;
-    flex:1 1 calc(100% - 46px)!important;
-    min-width:0!important;
-    padding:5px 9px!important;
-    gap:8px!important;
-  }
-  html:root:root body .brand .seal{
-    width:42px!important;height:42px!important;flex:0 0 42px!important;
-  }
-  html:root:root body .brand-text{font-size:clamp(15px,4.8vw,21px)!important}
-  html:root:root body .brand-sub{font-size:10px!important}
-  html:root:root body .nav-search-wrap{
-    order:2!important;
-    display:flex!important;
-    flex:1 1 100%!important;
-    width:100%!important;
-    max-width:none!important;
-    min-width:0!important;
-    height:42px!important;
-  }
-  html:root:root body .account-area{
-    order:3!important;
-    display:flex!important;
-    flex:1 1 100%!important;
-    width:100%!important;
-    max-width:none!important;
-    min-width:0!important;
-    flex-wrap:nowrap!important;
-    justify-content:stretch!important;
-    align-items:stretch!important;
-    gap:6px!important;
-    overflow:visible!important;
-  }
-  html:root:root body .account-area .account-btn{
-    display:inline-flex!important;
-    flex:1 1 0!important;
-    width:auto!important;
-    min-width:0!important;
-    max-width:none!important;
-    min-height:40px!important;
-    height:40px!important;
-    margin:0!important;
-    padding:6px 3px!important;
-    border-radius:11px!important;
-    font-size:clamp(9px,2.8vw,11.5px)!important;
-    line-height:1.1!important;
-    white-space:nowrap!important;
-    overflow:hidden!important;
-    text-overflow:ellipsis!important;
-    justify-content:center!important;
-    gap:3px!important;
-  }
-  /* Compact Notify; flex shares its freed space automatically when hidden. */
-  html:root:root body .account-area #enableNotificationsBtn{flex:.82 1 0!important}
-  html:root:root body .account-area #authActionBtn{flex:1 1 0!important}
-  html:root:root body .account-area #themeToggleBtn{flex:.82 1 0!important}
-  html:root:root body .account-area #navAnnounceBtn{flex:1.18 1 0!important}
-  html:root:root body .account-area #themeToggleLabel{display:inline!important}
-  html:root:root body .nav-break{display:none!important}
-  /* These destinations are already present in the hamburger drawer. */
-  html:root:root body .account-area #navHomeBtn,
-  html:root:root body .account-area #navStudyBtn,
-  html:root:root body .account-area #navLiveBtn,
-  html:root:root body .account-area #navMessagesBtn,
-  html:root:root body .account-area #adminBtn,
-  html:root:root body .account-area #profileBtn{display:none!important}
-}
-@media (max-width:360px){
-  html:root:root body .account-area{gap:4px!important}
-  html:root:root body .account-area .account-btn{font-size:9px!important;padding-left:2px!important;padding-right:2px!important}
-  html:root:root body .account-area #themeToggleLabel{display:none!important}
-}
-@media (prefers-reduced-motion:reduce){
-  html:root:root body #enableNotificationsBtn:not([hidden]){animation:none!important}
-}
-</style>
-
 </body>
 <style id="dribbble-theme-v8">
 /* ===== V8: Dribbble-inspired UI (visual layer only - no logic changed) ===== */
@@ -9417,23 +9261,14 @@ html:root:root body .nav-search-wrap{height:36px!important}
  function ensureExams(){
   let changed=false;
   cRows.forEach(r=>{
+   if(r.active===false)return;
    try{
     const sub=examData[r.subject];if(!sub)return;sub.chapters=sub.chapters||{};
     let newCh=false;if(!sub.chapters[r.chapter]){sub.chapters[r.chapter]={exams:{},_custom:true};newCh=true;}
     const ch=sub.chapters[r.chapter];ch.exams=ch.exams||{};
-    const existing=ch.exams[r.exam_name];
-    if(r.active===false){
-     if(existing&&!existing._dbId){existing._adminHidden=true;existing._adminDeleted=Number(r.exam_time)<0;}
-     return;
-    }
-    if(existing&&!existing._dbId){
-     const original=Object.assign({},existing);
-     ch.exams[r.exam_name]={examTime:Number(r.exam_time)||20,questions:Array.isArray(r.questions)?r.questions:[],_dbId:r.id,_adminOverride:true};
-     cAdded.push({s:r.subject,c:r.chapter,e:r.exam_name,original});changed=true;return;
-    }
-    if(existing){if(newCh)changed=true;return;}
+    if(ch.exams[r.exam_name]){if(newCh)changed=true;return;}
     ch.exams[r.exam_name]={examTime:Number(r.exam_time)||20,questions:Array.isArray(r.questions)?r.questions:[],_dbId:r.id};
-    cAdded.push({s:r.subject,c:r.chapter,e:r.exam_name,original:null});changed=true;
+    cAdded.push({s:r.subject,c:r.chapter,e:r.exam_name});changed=true;
    }catch(e){}
   });
   return changed;
@@ -9443,14 +9278,13 @@ html:root:root body .nav-search-wrap{height:36px!important}
   try{const S=state;if($('screen-chapters')&&!$('screen-chapters').hidden&&S.selectedSubject)showChapters(S.selectedSubject);}catch(e){}
  }
  function rebuildExams(){
-  cAdded.forEach(a=>{try{const ch=examData[a.s].chapters[a.c];if(ch&&ch.exams&&ch.exams[a.e]&&ch.exams[a.e]._dbId){if(a.original)ch.exams[a.e]=a.original;else delete ch.exams[a.e];}}catch(e){}});cAdded=[];
-  Object.values(examData).forEach(sub=>Object.values((sub&&sub.chapters)||{}).forEach(ch=>Object.values((ch&&ch.exams)||{}).forEach(ex=>{if(ex&&!ex._dbId){delete ex._adminHidden;delete ex._adminDeleted;}})));
+  cAdded.forEach(a=>{try{const ch=examData[a.s].chapters[a.c];if(ch&&ch.exams&&ch.exams[a.e]&&ch.exams[a.e]._dbId)delete ch.exams[a.e];}catch(e){}});cAdded=[];
   ensureExams();refreshScreens();
  }
  async function loadExams(){
   if(!sb())return;
   try{const r=await sb().from('custom_mcq_exams').select('*').order('created_at',{ascending:true});
-   if(!r.error&&Array.isArray(r.data)){const sig=JSON.stringify(r.data.map(x=>[x.id,x.active,x.exam_name,x.exam_time,JSON.stringify(x.questions||[])]));if(sig!==loadExams.sig){loadExams.sig=sig;cRows=r.data;rebuildExams();fillList();}}
+   if(!r.error&&Array.isArray(r.data)){const sig=JSON.stringify(r.data.map(x=>[x.id,x.active,x.exam_name,x.exam_time,(x.questions||[]).length]));if(sig!==loadExams.sig){loadExams.sig=sig;cRows=r.data;rebuildExams();fillList();}}
    else if(r.error)console.debug('custom_mcq_exams not ready:',r.error.message);
   }catch(e){}
  }
@@ -9522,7 +9356,7 @@ html:root:root body .nav-search-wrap{height:36px!important}
   const name=$('mqName').value.trim(),time=Math.max(1,Math.min(300,Number($('mqTime').value)||20));
   if(!subject){msg('Choose a subject.','warn');return;}if(!chapter){msg('Choose a chapter (or type the new chapter name).','warn');return;}
   if(!name){msg('Write the exam name.','warn');return;}if(!pending.length){msg('Add at least one question.','warn');return;}
-  try{const ex=examData[subject].chapters[chapter],sameDb=editId&&cRows.some(x=>x.id===editId&&x.subject===subject&&x.chapter===chapter&&x.exam_name===name);if(ex&&ex.exams&&ex.exams[name]&&!(editId&&(ex.exams[name]._dbId===editId||sameDb))){msg('An exam with this name already exists in this chapter. Use a different name.','warn');return;}}catch(e){}
+  try{const ex=examData[subject].chapters[chapter];if(ex&&ex.exams&&ex.exams[name]&&!(editId&&ex.exams[name]._dbId===editId)){msg('An exam with this name already exists in this chapter. Use a different name.','warn');return;}}catch(e){}
   const b=$('mqPublish');b.disabled=true;
   try{
    const row={subject,chapter,exam_name:name,exam_time:time,questions:pending.map(q=>({q:q.q,options:q.options,answer:q.answer})),active:true};
@@ -9538,81 +9372,22 @@ html:root:root body .nav-search-wrap{height:36px!important}
  }
  function fillList(){
   const box=$('mqList');if(!box)return;box.innerHTML='';
-  const makeAction=(row,label,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.addEventListener('click',fn);row.appendChild(b);return b;};
-  const beginEdit=(r)=>{
-   let lv='HSC';try{lv=levelOf(r.subject)||'HSC';}catch(e){}
-   $('mqLevel').value=lv;fillSubjects();$('mqSubject').value=r.subject;fillChapters();
-   if(![...$('mqChapter').options].some(o=>o.value===r.chapter)){const o=document.createElement('option');o.value=r.chapter;o.textContent=r.chapter;$('mqChapter').insertBefore(o,$('mqChapter').lastChild);}
-   $('mqChapter').value=r.chapter;$('mqNewWrap').hidden=true;$('mqName').value=r.exam_name;$('mqTime').value=r.exam_time>0?r.exam_time:20;
-   pending=(r.questions||[]).map(q=>({q:q.q,options:(q.options||[]).slice(),answer:q.answer}));editId=r.id;$('mqBTitle').textContent='✏️ Edit MCQ Exam';$('mqPublish').textContent='💾 Save changes';drawPending();$('mqBuilder').scrollIntoView({behavior:'smooth',block:'start'});
-  };
-  const builtinFor=(r)=>{
-   const tracked=cAdded.find(a=>a.s===r.subject&&a.c===r.chapter&&a.e===r.exam_name&&a.original);
-   const obj=examData[r.subject]?.chapters?.[r.chapter]?.exams?.[r.exam_name];
-   return tracked?.original||((obj&&!obj._dbId)?obj:null);
-  };
-  const restoreBuiltin=async(r)=>{
-   const base=builtinFor(r);if(!base){note('Original built-in exam data could not be found.','error');return;}
-   const x=await sb().from('custom_mcq_exams').update({active:true,exam_time:Number(base.examTime)||20,questions:base.questions||[]}).eq('id',r.id);
-   if(x.error){note('Could not restore exam: '+x.error.message,'error');return;}
-   loadExams.sig='';await loadExams();note('Built-in exam restored','success');return true;
-  };
-  const updateBuiltinState=async(r,mode)=>{
-   const base=builtinFor(r);if(!base){note('Original built-in exam data could not be found.','error');return;}
-   const deleted=mode==='delete';
-   const patch={active:false,exam_time:deleted?-1:(Number(base.examTime)||20),questions:base.questions||[]};
-   let result;
-   if(r)result=await sb().from('custom_mcq_exams').update(patch).eq('id',r.id);
-   else result=await sb().from('custom_mcq_exams').insert({subject:base._subject,chapter:base._chapter,exam_name:base._name,...patch});
-   if(result.error){note('Could not update built-in exam: '+result.error.message,'error');return;}
-   loadExams.sig='';await loadExams();note(deleted?'Built-in exam deleted from student view':'Built-in exam hidden','success');
-  };
-  const insertBuiltin=async(subject,chapter,name,exam,mode)=>{
-   const row={subject,chapter,exam_name:name,exam_time:Number(exam.examTime)||20,questions:exam.questions||[],active:mode==='edit'};
-   if(mode==='hide')row.active=false;
-   if(mode==='delete'){row.active=false;row.exam_time=-1;}
-   const result=await sb().from('custom_mcq_exams').insert(row).select('*').single();
-   if(result.error){note('Could not manage built-in exam: '+result.error.message,'error');return null;}
-   loadExams.sig='';await loadExams();return result.data;
-  };
-  // App-created exams, including any built-in exam that now has a database override.
+  if(!cRows.length){box.innerHTML='<div class="mat-admin-empty">No exams added from the app yet.</div>';return;}
   cRows.slice().reverse().forEach(r=>{
    const row=document.createElement('div');row.className='mat-admin-item'+(r.active===false?' mq-off':'');
-   const base=builtinFor(r),isBuiltin=!!base,deleted=isBuiltin&&Number(r.exam_time)<0;
-   row.innerHTML='<div class="mi-ic">'+(isBuiltin?'📘':'🧩')+'</div><div class="mi-tx"><strong>'+esc(r.exam_name)+(isBuiltin?' · Built-in':'')+'</strong><small>'+esc(r.subject)+' · '+esc(r.chapter)+' · '+(r.questions||[]).length+' questions · '+(Number(r.exam_time)>0?r.exam_time+' min':(deleted?'Deleted':'—'))+(deleted?' · deleted':(r.active===false?' · hidden':''))+'</small></div>';
-   if(deleted){
-    makeAction(row,'↩ Restore',()=>restoreBuiltin(r));
-   }else{
-    makeAction(row,'✏️ Edit',async()=>{
-     if(isBuiltin&&r.active===false){const ok=await restoreBuiltin(r);if(!ok)return;const fresh=cRows.find(x=>x.id===r.id)||r;beginEdit(fresh);}
-     else beginEdit(r);
-    });
-    makeAction(row,r.active===false?'👁 Show':'🙈 Hide',async()=>{
-     if(isBuiltin){if(r.active===false){await restoreBuiltin(r);}else await updateBuiltinState(r,'hide');return;}
-     const x=await sb().from('custom_mcq_exams').update({active:r.active===false}).eq('id',r.id);if(x.error){note('Could not update: '+x.error.message,'error');return;}loadExams.sig='';await loadExams();
-    });
-   }
-   makeAction(row,'🗑 Delete',async()=>{
-    const ok=await customConfirm('Delete exam "'+r.exam_name+'" from the student exam list? Existing saved results will be kept.',{okText:'Yes, delete',cancelText:'Keep',icon:'🗑️'});if(!ok)return;
-    if(isBuiltin){await updateBuiltinState(r,'delete');return;}
-    const x=await sb().from('custom_mcq_exams').delete().eq('id',r.id);if(x.error){note('Could not delete: '+x.error.message,'error');return;}note('Exam deleted','success');loadExams.sig='';await loadExams();
-   },'danger');
+   row.innerHTML='<div class="mi-ic">🧩</div><div class="mi-tx"><strong>'+esc(r.exam_name)+'</strong><small>'+esc(r.subject)+' · '+esc(r.chapter)+' · '+(r.questions||[]).length+' questions · '+r.exam_time+' min'+(r.active===false?' · hidden':'')+'</small></div>';
+   const mk=(t,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.addEventListener('click',fn);row.appendChild(b);};
+   mk('✏️ Edit',()=>{
+    let lv='HSC';try{lv=levelOf(r.subject)||'HSC';}catch(e){}
+    $('mqLevel').value=lv;fillSubjects();$('mqSubject').value=r.subject;fillChapters();
+    if(![...$('mqChapter').options].some(o=>o.value===r.chapter)){const o=document.createElement('option');o.value=r.chapter;o.textContent=r.chapter;$('mqChapter').insertBefore(o,$('mqChapter').lastChild);}
+    $('mqChapter').value=r.chapter;$('mqNewWrap').hidden=true;$('mqName').value=r.exam_name;$('mqTime').value=r.exam_time;
+    pending=(r.questions||[]).map(q=>({q:q.q,options:q.options.slice(),answer:q.answer}));editId=r.id;$('mqBTitle').textContent='✏️ Edit MCQ Exam';$('mqPublish').textContent='💾 Save changes';drawPending();$('mqBuilder').scrollIntoView({behavior:'smooth'});
+   });
+   mk(r.active===false?'👁 Show':'🙈 Hide',async()=>{const x=await sb().from('custom_mcq_exams').update({active:r.active===false}).eq('id',r.id);if(x.error){note('Could not update: '+x.error.message,'error');return;}loadExams.sig='';await loadExams();});
+   mk('🗑 Delete',async()=>{const ok=await customConfirm('Delete exam "'+r.exam_name+'"? Student results already saved are kept.',{okText:'Yes, delete',cancelText:'Keep',icon:'🗑️'});if(!ok)return;const x=await sb().from('custom_mcq_exams').delete().eq('id',r.id);if(x.error){note('Could not delete: '+x.error.message,'error');return;}note('Exam deleted','success');loadExams.sig='';await loadExams();},'danger');
    box.appendChild(row);
   });
-  // Static exams from the original examData object are now manageable too.
-  let staticCount=0;
-  Object.entries(examData).forEach(([subject,sub])=>Object.entries(sub.chapters||{}).forEach(([chapter,ch])=>Object.entries(ch.exams||{}).forEach(([name,exam])=>{
-   if(exam._dbId)return;
-   const exists=cRows.some(r=>r.subject===subject&&r.chapter===chapter&&r.exam_name===name);if(exists)return;
-   staticCount++;
-   const row=document.createElement('div');row.className='mat-admin-item';
-   row.innerHTML='<div class="mi-ic">📘</div><div class="mi-tx"><strong>'+esc(name)+' · Built-in</strong><small>'+esc(subject)+' · '+esc(chapter)+' · '+(exam.questions||[]).length+' questions · '+(exam.examTime||20)+' min · visible</small></div>';
-   makeAction(row,'✏️ Edit',async()=>{const r=await insertBuiltin(subject,chapter,name,exam,'edit');if(r)beginEdit(r);});
-   makeAction(row,'🙈 Hide',async()=>{await insertBuiltin(subject,chapter,name,exam,'hide');});
-   makeAction(row,'🗑 Delete',async()=>{const ok=await customConfirm('Delete built-in exam "'+name+'" from the student exam list? It can be restored later.',{okText:'Yes, delete',cancelText:'Keep',icon:'🗑️'});if(ok)await insertBuiltin(subject,chapter,name,exam,'delete');},'danger');
-   box.appendChild(row);
-  })));
-  if(!cRows.length&&!staticCount)box.innerHTML='<div class="mat-admin-empty">No exams available yet.</div>';
  }
 
  /* ---- wiring ---- */
@@ -11371,8 +11146,7 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
   if(typeof hideAllScreens==='function')hideAllScreens();
   document.querySelectorAll('.wrap > section').forEach(s=>{s.hidden=true;});
   const pg=$(id);if(pg)pg.hidden=false;if($('topSub')&&title)$('topSub').textContent=title;
-  if(typeof pushScreen==='function')pushScreen(id,{});
-  try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}
+  try{document.body.scrollTo({top:0});(document.scrollingElement||document.body).scrollTo({top:0});}catch(e){}
  }
  window.drOpenPage=openPage;
  const backDash=()=>{if(typeof showAdminDashboard==='function')showAdminDashboard();else openPage('screen-admin','Admin Dashboard');};
@@ -11779,474 +11553,4 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
 })();
 
 </script>
-
-<style id="mobile-premium-overhaul">
-/* ===== Compact mobile header / responsive controls ===== */
-html{scroll-behavior:smooth;scroll-padding-top:12px}
-:root{--nav-accent:#4f46e5;--nav-accent2:#7c3aed;--nav-border:rgba(100,116,139,.22)}
-.topbar{z-index:500!important}
-.topbar-inner{min-width:0!important}
-.nav-mobile-primary,.nav-mobile-secondary{display:contents}
-.nav-more-wrap{display:none}
-#navMoreMenu[hidden]{display:none!important}
-#navMoreMenu{position:absolute;right:0;top:calc(100% + 9px);z-index:1200;width:min(270px,82vw);padding:8px;border:1px solid var(--nav-border);border-radius:18px;background:var(--dr-card,#fff);color:var(--dr-ink,#172033);box-shadow:0 18px 48px rgba(15,23,42,.22);display:grid;gap:4px;max-height:min(70vh,520px);overflow:auto;overscroll-behavior:contain}
-#navMoreMenu button{width:100%;min-height:42px;display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:12px;background:transparent;color:inherit;text-align:left;font:700 13px var(--sans,system-ui);cursor:pointer}
-#navMoreMenu button:hover,#navMoreMenu button:focus-visible{background:rgba(99,102,241,.11);outline:none}
-#navMoreMenu .nav-menu-sep{height:1px;background:var(--nav-border);margin:4px 3px}
-#navMoreMenu .nav-menu-heading{padding:6px 10px 2px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dr-muted,#64748b);font-weight:900}
-#navMoreMenu .nav-menu-real{padding:0!important;margin:0!important;min-height:42px!important;width:100%!important;max-width:none!important;justify-content:flex-start!important;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--dr-ink,#172033)!important;box-shadow:none!important;font-size:13px!important}
-#navMoreMenu .nav-menu-real[hidden]{display:none!important}
-html:root:root body #navMoreMenu .nav-menu-real:not([hidden]){display:flex!important;min-height:42px!important;width:100%!important;max-width:none!important;justify-content:flex-start!important}
-#navMoreMenu .nav-menu-real:hover{background:rgba(99,102,241,.11)!important}
-#navMoreBtn{width:39px;height:39px;min-width:39px;min-height:39px;border:1px solid var(--nav-border);border-radius:13px;background:linear-gradient(145deg,#fff,#eef2ff);color:#3730a3;display:grid;place-items:center;font-size:23px;font-weight:900;line-height:1;box-shadow:0 4px 12px rgba(30,41,59,.09);cursor:pointer}
-#navMoreBtn:focus-visible{outline:3px solid rgba(99,102,241,.28);outline-offset:2px}
-.nav-more-wrap{position:relative;align-items:center}
-.nav-mobile-primary .account-btn{min-width:0!important;flex:1 1 0!important;min-height:35px!important;height:35px!important;padding:4px 5px!important;margin:0!important;border-radius:11px!important;font-size:11px!important;font-weight:850!important;line-height:1.1!important;gap:4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;justify-content:center!important}
-.nav-mobile-primary #navAnnounceBtn{min-width:0!important;flex:1.15 1 0!important;gap:3px!important}
-.nav-mobile-primary #themeToggleBtn{flex:.92 1 0!important}
-.nav-mobile-primary #themeToggleLabel{display:inline!important}
-.nav-mobile-secondary{justify-content:flex-end;align-items:center;gap:7px;min-height:35px}
-.nav-mobile-secondary #profileBtn{min-height:34px!important;height:34px!important;max-width:min(72vw,220px)!important;padding:2px 11px 2px 3px!important;border-radius:999px!important;font-size:11px!important;gap:7px!important;justify-content:flex-start!important}
-.nav-mobile-secondary #profileBtn .nav-profile-avatar{width:28px!important;height:28px!important;font-size:12px!important}
-.nav-mobile-secondary #profileBtn #navProfileName{max-width:160px!important;font-size:11px!important}
-.nav-mobile-secondary #navMoreBtn{flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px}
-@media(max-width:700px){
- html:root:root body .topbar-inner{display:grid!important;grid-template-columns:minmax(0,1fr) 40px!important;grid-template-areas:"brand menu" "search search" "actions actions"!important;align-items:center!important;gap:5px 8px!important;padding:6px 9px!important;min-height:0!important;width:100%!important}
- html:root:root body .brand{grid-area:brand!important;min-width:0!important;width:100%!important;max-width:100%!important;flex:none!important;gap:7px!important;padding:0!important;align-items:center!important}
- html:root:root body .brand .seal{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:11px!important}
- html:root:root body .brand .seal svg{width:34px!important;height:34px!important}
- html:root:root body .brand-text{font-size:14px!important;line-height:1.05!important;letter-spacing:-.2px!important;max-width:none!important;white-space:nowrap!important}
- html:root:root body .brand-sub{font-size:9px!important;line-height:1.15!important;margin-top:2px!important;max-width:none!important;white-space:nowrap!important}
- html:root:root body .menu-trigger{grid-area:menu!important;order:0!important;justify-self:end!important;width:36px!important;height:36px!important;min-height:36px!important;flex:0 0 36px!important;padding:0 6px!important;border-radius:11px!important}
- html:root:root body .menu-trigger>span{width:21px!important;height:2px!important}
- html:root:root body .nav-search-wrap{grid-area:search!important;order:0!important;width:100%!important;max-width:none!important;min-width:0!important;flex:none!important;height:36px!important;min-height:36px!important;padding:0 10px!important;gap:7px!important;border-radius:12px!important}
- html:root:root body .nav-search-wrap>span{font-size:20px!important}
- html:root:root body .nav-search-wrap input{font-size:12px!important;min-width:0!important;padding:0!important}
- html:root:root body .nav-search-wrap button{width:25px!important;height:25px!important;flex:0 0 25px!important}
- html:root:root body .account-area{grid-area:actions!important;order:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:4px!important;min-width:0!important;width:100%!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
- html:root:root body .nav-mobile-primary{display:flex!important;align-items:center!important;gap:4px!important;width:100%!important;min-width:0!important;flex-wrap:nowrap!important}
- html:root:root body .nav-mobile-secondary{display:flex!important;width:100%!important;min-width:0!important;justify-content:flex-end!important;gap:7px!important}
- html:root:root body .nav-mobile-primary .account-btn{min-width:0!important;flex:1 1 0!important;min-height:33px!important;height:33px!important;padding:3px 3px!important;font-size:10.5px!important;border-radius:10px!important;letter-spacing:-.15px!important}
- html:root:root body .nav-mobile-primary #navAnnounceBtn{flex:1.15 1 0!important}
- html:root:root body .nav-mobile-primary #themeToggleBtn{flex:.9 1 0!important}
- html:root:root body .nav-mobile-primary #themeToggleIcon,html:root:root body .nav-mobile-primary #navAnnounceBtn .an-ic{font-size:13px!important}
- html:root:root body .nav-mobile-primary #navAnnounceBtn .an-tx{font-size:10px!important}
- html:root:root body .nav-mobile-secondary #profileBtn{min-height:32px!important;height:32px!important;padding:2px 10px 2px 3px!important;max-width:calc(100% - 42px)!important;font-size:10.5px!important}
- html:root:root body .nav-mobile-secondary #profileBtn .nav-profile-avatar{width:27px!important;height:27px!important}
- html:root:root body .nav-more-wrap{display:flex!important;flex:0 0 36px!important}
- html:root:root body #navMoreBtn{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;font-size:21px!important;border-radius:11px!important}
- html:root:root body .account-area #navHomeBtn,html:root:root body .account-area #adminBtn,html:root:root body .account-area #navMessagesBtn{display:none!important}
- html:root:root body .nav-break{display:none!important}
- html:root:root body .topbar{position:relative!important}
- html:root:root body .topbar-inner:has(#profileBtn[hidden]) .nav-mobile-secondary{min-height:34px!important}
-}
-@media(max-width:380px){
- html:root:root body .topbar-inner{padding:5px 7px!important;gap:4px 6px!important}
- html:root:root body .brand .seal,html:root:root body .brand .seal svg{width:31px!important;height:31px!important;flex-basis:31px!important}
- html:root:root body .brand-text{font-size:12.5px!important}
- html:root:root body .brand-sub{font-size:8.5px!important}
- html:root:root body .nav-mobile-primary{gap:3px!important}
- html:root:root body .nav-mobile-primary .account-btn{font-size:9.5px!important;padding:3px 2px!important}
- html:root:root body .nav-mobile-primary #themeToggleLabel{font-size:9px!important}
-}
-/* Desktop remains a single horizontal navigation row. */
-@media(min-width:701px){.nav-mobile-primary,.nav-mobile-secondary{display:contents!important}.nav-more-wrap{display:none!important}}
-
-/* Premium, accessible search field and results */
-.nav-search-wrap{border:1px solid rgba(99,102,241,.22)!important;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(238,242,255,.88))!important;box-shadow:0 5px 18px rgba(49,46,129,.07),inset 0 1px 0 #fff!important;transition:border-color .2s,box-shadow .2s,transform .2s!important}
-.nav-search-wrap:focus-within{border-color:#818cf8!important;box-shadow:0 0 0 4px rgba(99,102,241,.13),0 12px 28px rgba(49,46,129,.12)!important;transform:translateY(-1px)}
-.nav-search-wrap>span{color:#4f46e5!important;font-weight:900!important}
-.nav-search-wrap input{font-weight:700!important;color:#172033!important}
-.nav-search-wrap input::placeholder{color:#7b8498!important;opacity:1!important}
-.admin-user-search-results{border:1px solid rgba(99,102,241,.2)!important;border-radius:16px!important;box-shadow:0 18px 44px rgba(15,23,42,.18)!important;overflow:hidden!important}
-
-/* Consistent theme-aware buttons with readable contrast */
-html:root:root body :is(.btn-primary,.btn-submit,.admin-action-card,.admin-stat-click,.level-head,.back-btn,.live-ctl,.tk-pickbar button){transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
-html:root:root body .btn-primary{background:linear-gradient(135deg,#4338ca,#6d28d9)!important;color:#fff!important;border:1px solid #4f46e5!important;box-shadow:0 7px 18px rgba(79,70,229,.2)!important}
-html:root:root body .btn-submit{background:linear-gradient(135deg,#047857,#059669)!important;color:#fff!important;border:1px solid #047857!important}
-html:root:root body .btn-danger,html:root:root body .danger{background:#b91c1c!important;color:#fff!important;border-color:#991b1b!important}
-html:root:root body .btn-ghost{background:var(--dr-card,#fff)!important;color:var(--dr-ink,#172033)!important;border:1px solid var(--dr-line,#dbe2ef)!important}
-html:root:root body .admin-action-card{background:linear-gradient(145deg,var(--dr-card,#fff),color-mix(in srgb,var(--dr-card,#fff) 90%,#818cf8 10%))!important;color:var(--dr-ink,#172033)!important;border:1px solid var(--dr-line,#dbe2ef)!important}
-html:root:root body .admin-action-card span,html:root:root body .admin-action-card small{color:inherit!important}
-html:root:root body :is(.btn-primary,.btn-submit,.admin-action-card,.admin-stat-click,.level-head,.back-btn,.live-ctl):hover{filter:brightness(1.035);transform:translateY(-1px)}
-html:root:root body button:focus-visible{outline:3px solid rgba(99,102,241,.35)!important;outline-offset:2px!important}
-
-/* Homepage Top Performer names: transparent typography, no dark label panels */
-html:root:root body #homeHeroCarousel .hero-top-three:before{display:none!important}
-html:root:root body #homeHeroCarousel .hero-top-user{background:transparent!important;background-color:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.48)!important;border-radius:14px!important;box-shadow:0 3px 14px rgba(0,0,0,.12)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:0 2px 8px rgba(0,0,0,.75)!important}
-html:root:root body #homeHeroCarousel .hero-top-user strong,html:root:root body #homeHeroCarousel .hero-top-user small{background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 8px rgba(0,0,0,.8)!important}
-html:root:root body #homeHeroCarousel .hero-top-user .medal{filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
-html:root:root body #homeHeroCarousel .hero-top-rank{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-
-/* Admin notification and Top Performer panels follow the Control Center cards */
-html:root:root body #adminNotifyCard,html:root:root body #adminTopCard{padding:18px!important;border:1px solid var(--dr-line,#e2e8f0)!important;border-radius:20px!important;background:var(--dr-card,#fff)!important;box-shadow:0 7px 22px rgba(15,23,42,.055)!important;color:var(--dr-ink,#172033)!important}
-html:root:root body #adminNotifyCard:before,html:root:root body #adminTopCard:before{display:none!important}
-html:root:root body #adminNotifyCard h3,html:root:root body #adminTopCard h3{font-size:18px!important;font-weight:900!important;color:var(--dr-ink,#172033)!important;margin:0 0 8px!important}
-html:root:root body #adminNotifyCard .card-hint,html:root:root body #adminTopCard .card-hint{color:var(--dr-muted,#64748b)!important;line-height:1.6}
-html:root:root body #adminNotifyCard :is(input,select,textarea),html:root:root body #adminTopCard :is(input,select,textarea){width:100%;max-width:100%;min-width:0;border:1px solid var(--dr-line,#dbe2ef)!important;border-radius:12px!important;padding:10px 12px!important;background:var(--dr-input,#fff)!important;color:var(--dr-ink,#172033)!important}
-html:root:root body #adminTopCard #topForm{background:transparent!important;border:1px solid var(--dr-line,#dbe2ef)!important;border-radius:15px!important;padding:13px!important}
-
-/* MCQ/CQ builder + assignments: polished cards, compact mobile forms */
-html:root:root body #mqBuilder,html:root:root body #screen-written-admin .written-card,html:root:root body #screen-admin-tasks .admin-card{border:1px solid var(--dr-line,#dbe2ef)!important;border-radius:20px!important;background:var(--dr-card,#fff)!important;box-shadow:0 8px 26px rgba(15,23,42,.055)!important;padding:clamp(13px,2.2vw,22px)!important}
-html:root:root body #mqBuilder h3,html:root:root body #screen-written-admin h3,html:root:root body #screen-admin-tasks h3{color:var(--dr-ink,#172033)!important;font-weight:900!important}
-html:root:root body #mqBuilder :is(input,select,textarea),html:root:root body #screen-written-admin :is(input,select,textarea),html:root:root body #screen-admin-tasks :is(input,select,textarea){min-width:0;max-width:100%;border:1px solid var(--dr-line,#dbe2ef)!important;border-radius:12px!important;background:var(--dr-input,#fff)!important;color:var(--dr-ink,#172033)!important;padding:10px 12px!important;font:600 14px var(--sans,system-ui)!important}
-html:root:root body #mqBuilder textarea,html:root:root body #screen-written-admin textarea,html:root:root body #screen-admin-tasks textarea{width:100%;min-height:105px;resize:vertical;line-height:1.55}
-html:root:root body #mqBuilder .mat-admin-form,html:root:root body #screen-written-admin .written-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
-html:root:root body #mqBuilder .mat-admin-form label,html:root:root body #screen-written-admin label,html:root:root body #screen-admin-tasks label{min-width:0;display:grid;gap:6px;color:var(--dr-ink,#172033)!important;font-weight:800!important}
-html:root:root body #mqBuilder .mq-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-html:root:root body #mqBuilder .mq-tabs button{flex:1 1 130px;min-height:42px;border:1px solid var(--dr-line,#dbe2ef);border-radius:12px;background:var(--dr-card,#fff);color:var(--dr-ink,#172033);font-weight:800}
-html:root:root body #mqBuilder .mq-tabs button.on{background:#4338ca!important;color:#fff!important;border-color:#4338ca!important}
-html:root:root body #mqBuilder .mq-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-html:root:root body #mqBuilder .tp-actions,html:root:root body #mqBuilder .action-row,html:root:root body #screen-written-admin .action-row{display:flex;flex-wrap:wrap;gap:8px}
-html:root:root body #mqBuilder .tp-actions .btn,html:root:root body #screen-written-admin .action-row .btn,html:root:root body #screen-admin-tasks .btn{min-height:42px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-html:root:root body #mqList .mat-admin-item{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px!important;border:1px solid var(--dr-line,#dbe2ef)!important;border-radius:14px!important;background:var(--dr-card,#fff)!important}
-html:root:root body #mqList .mi-tx{flex:1 1 160px;min-width:0}
-html:root:root body #mqList .mat-admin-item>button{min-height:36px;padding:7px 10px;border:1px solid var(--dr-line,#dbe2ef);border-radius:10px;background:var(--dr-card,#fff);color:var(--dr-ink,#172033);font-weight:800}
-html:root:root body #screen-written-admin .written-submit-card{padding:14px!important;border:1px solid var(--dr-line,#dbe2ef)!important;border-radius:16px!important;background:var(--dr-card,#fff)!important;overflow-wrap:anywhere}
-html:root:root body #screen-written-admin .written-submit-card .action-row{gap:7px!important}
-html:root:root body #screen-written-admin .written-submit-card .action-row .btn{flex:1 1 110px}
-html:root:root body #screen-admin-tasks .tk-pickbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-html:root:root body #screen-admin-tasks .tk-pickbar input{flex:1 1 160px}
-html:root:root body #screen-admin-tasks .tk-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:300px;overflow:auto}
-html:root:root body #screen-admin-tasks .tk-picks>*{min-width:0}
-
-/* Admin dashboard: compact, responsive control cards */
-html:root:root body #screen-admin .admin-head{align-items:center;flex-wrap:wrap}
-html:root:root body #screen-admin .admin-stats{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))!important}
-html:root:root body #screen-admin .admin-actions-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important}
-@media(max-width:700px){
- html:root:root body .admin-head{padding:14px!important;border-radius:17px!important;gap:10px!important}
- html:root:root body .admin-head h2{font-size:22px!important;line-height:1.2}
- html:root:root body .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
- html:root:root body .admin-stat{padding:12px!important;border-radius:14px!important;min-width:0}
- html:root:root body .admin-stat strong{font-size:21px!important}
- html:root:root body .admin-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
- html:root:root body .admin-action-card{min-width:0!important;padding:12px 9px!important;border-radius:14px!important;font-size:20px!important;overflow-wrap:anywhere}
- html:root:root body .admin-action-card span{font-size:12px!important;line-height:1.25!important;white-space:normal!important}
- html:root:root body .admin-action-card small{font-size:10px!important;line-height:1.4!important}
- html:root:root body .profile-card,html:root:root body .written-card{padding:13px!important;border-radius:16px!important}
- html:root:root body #mqBuilder .mat-admin-form,html:root:root body #screen-written-admin .written-admin-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
- html:root:root body #mqBuilder .mat-admin-form .wide,html:root:root body #screen-written-admin .written-admin-grid .full{grid-column:auto!important}
- html:root:root body #mqBuilder .mq-opts{grid-template-columns:minmax(0,1fr)!important}
- html:root:root body #mqBuilder .tp-actions{display:grid;grid-template-columns:1fr!important}
- html:root:root body #screen-admin-tasks .tk-picks{grid-template-columns:minmax(0,1fr)!important}
- html:root:root body #screen-admin-tasks .tk-pickbar button{flex:1 1 90px}
- html:root:root body #adminNotifyCard,html:root:root body #adminTopCard{padding:13px!important;border-radius:16px!important}
- html:root:root body #adminTopCard #topForm{grid-template-columns:minmax(0,1fr)!important;padding:10px!important}
- html:root:root body #adminTopCard #topForm label:first-child{grid-column:auto!important}
- html:root:root body #adminNotifyCard .st-two-col{grid-template-columns:minmax(0,1fr)!important}
- html:root:root body .admin-section-title{align-items:flex-start;flex-wrap:wrap}
- html:root:root body .back-btn{min-height:38px;padding:8px 11px!important;font-size:12px!important}
-}
-@media(max-width:390px){
- html:root:root body .admin-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- html:root:root body .admin-action-card{padding:10px 7px!important}
- html:root:root body .admin-action-card span{font-size:11px!important}
-}
-
-/* Site-wide mobile overflow and responsive media safety */
-html:root:root body{overflow-x:hidden!important;max-width:100%;}
-html:root:root body .wrap,html:root:root body .wrap>section,html:root:root body .wrap section,html:root:root body .admin-head,html:root:root body .admin-card,html:root:root body .profile-card,html:root:root body .written-card{min-width:0;max-width:100%;}
-html:root:root body img,html:root:root body video,html:root:root body iframe,html:root:root body canvas,html:root:root body svg{max-width:100%;}
-html:root:root body input,html:root:root body select,html:root:root body textarea{max-width:100%;min-width:0;}
-html:root:root body table{max-width:100%;}
-html:root:root body .table-wrap,html:root:root body .table-responsive,html:root:root body .admin-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
-@media(max-width:700px){
- html:root:root body .wrap{padding-left:12px!important;padding-right:12px!important;width:100%!important;}
- html:root:root body .wrap>section{width:100%;}
- html:root:root body .admin-section-title{gap:8px!important;}
- html:root:root body .admin-section-title>div{min-width:0;flex:1 1 180px;}
- html:root:root body .admin-section-title p{font-size:11px!important;line-height:1.45!important;}
- html:root:root body .admin-action-card,html:root:root body .admin-stat,html:root:root body .admin-card{min-width:0!important;}
- html:root:root body .action-row,html:root:root body .nav-row,html:root:root body .tp-actions{flex-wrap:wrap!important;}
- html:root:root body .action-row>.btn,html:root:root body .nav-row>.btn{flex:1 1 130px;min-width:0;white-space:normal;}
- html:root:root body .written-submit-card p,html:root:root body .mat-admin-item small{overflow-wrap:anywhere;}
- html:root:root body .exam-head{gap:8px!important;flex-wrap:wrap!important;}
- html:root:root body .exam-head .timer{margin-left:auto;}
- html:root:root body .chart-wrap{max-width:100%;overflow:hidden;}
- html:root:root body .admin-user-search-results{max-width:calc(100vw - 28px)!important;}
-}
-</style>
-
-
-<script id="mobile-navigation-and-scroll-fixes">
-(function(){
- 'use strict';
- const $=id=>document.getElementById(id);
- const area=document.querySelector('.account-area');
- if(area){
-   let primary=area.querySelector('.nav-mobile-primary');
-   if(!primary){primary=document.createElement('div');primary.className='nav-mobile-primary';primary.setAttribute('aria-label','Quick actions');area.prepend(primary);}
-   let secondary=area.querySelector('.nav-mobile-secondary');
-   if(!secondary){secondary=document.createElement('div');secondary.className='nav-mobile-secondary';secondary.setAttribute('aria-label','Profile and more options');area.appendChild(secondary);}
-   const moreWrap=document.createElement('div');moreWrap.className='nav-more-wrap';moreWrap.innerHTML='<button id="navMoreBtn" type="button" aria-label="More navigation options" aria-expanded="false" title="More options">⋯</button><div id="navMoreMenu" hidden role="menu" aria-label="More navigation options"><div class="nav-menu-heading">Quick navigation</div><button type="button" data-nav="drawerHome">⌂ <span>Home</span></button><button type="button" data-nav="drawerDashboard">▦ <span>My Dashboard</span></button><button type="button" data-nav="drawerProfile">♙ <span>My Profile</span></button><button type="button" data-nav="drawerStudy">📚 <span>Study Space</span></button><button type="button" data-nav="drawerLeaderboard">🏆 <span>Leaderboard</span></button><button type="button" data-nav="drawerLiveClass">📡 <span>Live Class</span></button><div class="nav-menu-sep"></div><div class="nav-menu-heading">Account & admin</div><div id="navMoreRealActions"></div><button type="button" data-nav="drawerLogout">⇥ <span>Log out</span></button></div>';
-   secondary.appendChild(moreWrap);
-   function place(id,parent){const el=$(id);if(el&&el.parentElement!==parent)parent.appendChild(el);}
-   ['navHomeBtn','adminBtn','navMessagesBtn'].forEach(id=>{const el=$(id);if(el&&el.parentElement!==$('navMoreRealActions'))$('navMoreRealActions').appendChild(el);});
-   place('profileBtn',secondary);
-   ['themeToggleBtn','enableNotificationsBtn','authActionBtn'].forEach(id=>place(id,primary));
-   const moveAnnounce=()=>{const a=$('navAnnounceBtn');if(a&&a.parentElement!==primary)primary.appendChild(a);};
-   moveAnnounce();
-   const mo=new MutationObserver(()=>moveAnnounce());mo.observe(area,{childList:true,subtree:true});
-   // Native controls keep their original listeners and permissions.
-   const real=$('navMoreRealActions');
-   if(real){const head=document.createElement('div');head.className='nav-menu-sep';real.appendChild(head);}
-   const btn=$('navMoreBtn'),menu=$('navMoreMenu');
-   function closeMenu(){if(menu)menu.hidden=true;if(btn)btn.setAttribute('aria-expanded','false');}
-   function openMenu(){
-     if(!menu||!btn)return;
-     const realBox=$('navMoreRealActions');
-     ['navHomeBtn','adminBtn','navMessagesBtn'].forEach(id=>{const el=$(id);if(el){el.hidden=(id==='adminBtn'&&!window.currentProfile?.is_admin)||(id==='navMessagesBtn'&&!window.currentProfile)||(id==='navHomeBtn');}});
-     menu.hidden=false;btn.setAttribute('aria-expanded','true');
-   }
-   if(btn)btn.addEventListener('click',e=>{e.stopPropagation();if(menu.hidden)openMenu();else closeMenu();});
-   if(menu)menu.addEventListener('click',e=>{const b=e.target.closest('button[data-nav]');if(!b)return;const dest=$(b.dataset.nav);closeMenu();if(dest&&!dest.hidden)dest.click();});
-   document.addEventListener('click',e=>{if(!moreWrap.contains(e.target))closeMenu();});
-   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
-   // Close the popover after auth/profile state changes.
-   if($('profileBtn'))new MutationObserver(()=>closeMenu()).observe($('profileBtn'),{attributes:true,attributeFilter:['hidden']});
- }
-
- // Scroll to the newly opened screen after any page navigation, including dynamically-created pages.
- let lastVisible='';
- function visibleScreen(){
-   const all=[...document.querySelectorAll('.wrap > section, .wrap section[data-study-page], .wrap section[data-extra-page]')];
-   return all.find(x=>!x.hidden&&!x.closest('[hidden]'))||null;
- }
- function scrollToScreen(el){
-   if(!el)return;
-   const id=el.id||'';if(!id)return;
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     if(el.hidden||!el.isConnected)return;
-     const topbar=document.querySelector('.topbar');const offset=(topbar?topbar.getBoundingClientRect().height:0)+8;
-     const y=window.scrollY+el.getBoundingClientRect().top-offset;
-     window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
-   }));
- }
- const initial=visibleScreen();if(initial)lastVisible=initial.id;
- const screenObserver=new MutationObserver(records=>{
-   let changed=false;
-   for(const r of records){if(r.type==='attributes'&&r.attributeName==='hidden'&&r.target.matches('section'))changed=true;}
-   if(!changed)return;
-   const active=visibleScreen();if(active&&active.id!==lastVisible){lastVisible=active.id;scrollToScreen(active);}
- });
- screenObserver.observe(document.querySelector('.wrap')||document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
-
- // Back buttons on secondary admin screens should go to the actual previous screen, not reload/exit.
- document.addEventListener('click',function(e){
-   const b=e.target.closest('.back-btn');if(!b)return;
-   const sec=b.closest('section');if(!sec)return;
-   const id=sec.id||'';
-   const adminSecondary=/^(screen-admin-(slider|mcq-add|materials|mcq-history|cq-history|exam-data|tasks)|screen-written-admin|screen-admin-user|screen-admin-performance)$/.test(id);
-   const adminHome=id==='screen-admin';
-   if(!adminSecondary&&!adminHome)return;
-   e.preventDefault();e.stopImmediatePropagation();
-   const st=history.state;
-   if(st&&st.screen&&(st.screen===id||(id==='screen-written-admin'&&st.screen==='written-admin'))&&history.length>1){history.back();}
-   else if(typeof window.showAdminDashboard==='function')window.showAdminDashboard();
-   else {const dash=$('screen-admin');if(dash){document.querySelectorAll('.wrap > section').forEach(x=>x.hidden=true);dash.hidden=false;window.scrollTo({top:0,behavior:'smooth'});}}
- },true);
-
- // Avoid accidental document exit when a screen route is active but a browser returns an empty state.
- try{if(!history.state||!history.state.screen)history.replaceState({screen:'subjects'},'',location.pathname+location.search+location.hash);}catch(e){}
-})();
-</script>
-
-
-
-<style id="mobile-navbar-v2-final">
-/* Compact four-row mobile header: brand, search, quick actions, profile + more */
-@media(max-width:700px){
-  html:root:root body .topbar-inner{
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr) 32px!important;
-    grid-template-areas:"brand menu" "search search" "actions actions"!important;
-    gap:3px 6px!important;padding:4px 7px!important;min-height:0!important;
-  }
-  html:root:root body .brand{gap:6px!important;padding:0!important;min-height:30px!important;align-items:center!important}
-  html:root:root body .brand .seal,html:root:root body .brand .seal svg{width:29px!important;height:29px!important;flex:0 0 29px!important;border-radius:9px!important}
-  html:root:root body .brand-text{font-size:12.5px!important;line-height:1!important;letter-spacing:-.25px!important}
-  html:root:root body .brand-sub{font-size:8px!important;line-height:1!important;margin-top:1px!important}
-  html:root:root body .menu-trigger{width:30px!important;height:30px!important;min-height:30px!important;flex:0 0 30px!important;padding:0 5px!important;border-radius:9px!important}
-  html:root:root body .menu-trigger>span{width:17px!important;height:2px!important}
-  html:root:root body .nav-search-wrap{height:31px!important;min-height:31px!important;padding:0 8px!important;border-radius:10px!important;gap:5px!important}
-  html:root:root body .nav-search-wrap>span{font-size:17px!important}
-  html:root:root body .nav-search-wrap input{font-size:11px!important;font-weight:650!important;min-width:0!important}
-  html:root:root body .nav-search-wrap input::placeholder{font-size:10.5px!important}
-  html:root:root body .account-area{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:3px!important;padding:0!important;margin:0!important;min-width:0!important}
-  html:root:root body .nav-mobile-primary{display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:3px!important;width:100%!important;min-width:0!important;min-height:28px!important}
-  html:root:root body .nav-mobile-primary>.account-btn{display:inline-flex!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;width:auto!important;height:28px!important;min-height:28px!important;margin:0!important;padding:2px 2px!important;border-radius:8px!important;gap:2px!important;justify-content:center!important;align-items:center!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:9px!important;line-height:1!important;font-weight:850!important;letter-spacing:-.18px!important;box-shadow:0 2px 6px rgba(15,23,42,.08)!important}
-  html:root:root body .nav-mobile-primary>.account-btn[hidden]{display:none!important}
-  html:root:root body .nav-mobile-primary #themeToggleLabel{display:inline!important;font-size:8.5px!important}
-  html:root:root body .nav-mobile-primary #themeToggleIcon,html:root:root body .nav-mobile-primary .an-ic{font-size:11px!important;line-height:1!important}
-  html:root:root body .nav-mobile-primary #navAnnounceBtn .an-tx{font-size:8.5px!important;white-space:nowrap!important}
-  html:root:root body .nav-mobile-primary .nav-assign{flex:1.2 1 0!important;min-width:0!important;animation:none!important}
-  html:root:root body .nav-mobile-primary .nav-assign .an-tx{display:inline!important;font-size:8px!important;line-height:1!important;white-space:nowrap!important;overflow:visible!important}
-  html:root:root body .nav-mobile-primary .nav-assign .as-count{min-width:13px!important;height:13px!important;padding:0 3px!important;margin-left:1px!important;font-size:8px!important}
-  html:root:root body .nav-mobile-primary .nav-inbox{flex:.75 1 0!important;min-width:0!important;position:relative!important}
-  html:root:root body .nav-mobile-primary .nav-inbox .in-count{top:-3px!important;right:-2px!important;min-width:13px!important;height:13px!important;font-size:8px!important}
-  html:root:root body .nav-mobile-secondary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;width:100%!important;min-width:0!important;min-height:28px!important}
-  html:root:root body .nav-mobile-secondary #profileBtn{height:27px!important;min-height:27px!important;max-width:calc(100% - 38px)!important;padding:1px 9px 1px 2px!important;border-radius:999px!important;font-size:10px!important;gap:5px!important}
-  html:root:root body .nav-mobile-secondary #profileBtn[hidden]{display:none!important}
-  html:root:root body .nav-mobile-secondary #profileBtn .nav-profile-avatar{width:23px!important;height:23px!important;font-size:10px!important}
-  html:root:root body .nav-mobile-secondary #profileBtn #navProfileName{font-size:10px!important;max-width:145px!important}
-  html:root:root body .nav-more-wrap{display:flex!important;flex:0 0 29px!important;align-items:center!important;justify-content:center!important}
-  html:root:root body #navMoreBtn{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;border-radius:9px!important;font-size:22px!important;font-family:system-ui,sans-serif!important;font-weight:900!important;line-height:1!important;background:linear-gradient(145deg,#fff,#e8eaff)!important;color:#4338ca!important;border:1px solid rgba(99,102,241,.25)!important;box-shadow:0 3px 9px rgba(49,46,129,.14)!important}
-  html:root:root body #navMoreMenu{right:0!important;top:calc(100% + 5px)!important;width:min(290px,88vw)!important;max-height:68vh!important}
-  html:root:root body .account-area #navHomeBtn,html:root:root body .account-area #adminBtn,html:root:root body .account-area #navMessagesBtn{display:none!important}
-  html:root:root body .nav-break{display:none!important}
-}
-@media(max-width:380px){
- html:root:root body .topbar-inner{padding:3px 5px!important;gap:2px 5px!important}
- html:root:root body .brand .seal,html:root:root body .brand .seal svg{width:27px!important;height:27px!important;flex-basis:27px!important}
- html:root:root body .brand-text{font-size:11.5px!important}
- html:root:root body .brand-sub{font-size:7.5px!important}
- html:root:root body .nav-mobile-primary{gap:2px!important}
- html:root:root body .nav-mobile-primary>.account-btn{font-size:8px!important;padding:1px!important}
- html:root:root body .nav-mobile-primary .nav-assign .an-tx{font-size:7.5px!important}
-}
-/* Desktop/tablet keeps original horizontal navigation; mobile-only wrappers stay transparent. */
-@media(min-width:701px){.nav-mobile-primary,.nav-mobile-secondary{display:contents!important}.nav-more-wrap{display:none!important}}
-
-/* More menu: polished vertical ellipsis, all key destinations */
-#navMoreBtn{font-size:0!important;position:relative!important}
-#navMoreBtn:before{content:"⋮";font-size:25px;line-height:1;font-weight:900}
-#navMoreMenu button{min-height:39px!important;border-radius:11px!important}
-#navMoreMenu .nav-menu-heading{font-size:9px!important;letter-spacing:.14em!important}
-
-/* Transparent, premium top-performer labels on the home slider */
-html:root:root body #homeHeroCarousel .hero-top-user{background:transparent!important;background-color:transparent!important;border:1px solid rgba(255,255,255,.42)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:0 2px 8px rgba(0,0,0,.48)!important;padding:7px 10px!important}
-html:root:root body #homeHeroCarousel .hero-top-user strong{font-size:13px!important;font-weight:900!important;letter-spacing:.02em!important;color:#fff!important}
-html:root:root body #homeHeroCarousel .hero-top-user small{color:rgba(255,255,255,.9)!important;font-weight:650!important}
-html:root:root body #homeHeroCarousel .hero-top-user .medal{filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
-
-/* Ensure all theme-aware controls remain readable, including compact actions. */
-html:root:root body button,html:root:root body .btn{ -webkit-tap-highlight-color:transparent }
-html:root:root body .btn:focus-visible,html:root:root body button:focus-visible{outline:3px solid color-mix(in srgb,var(--primary,#4f46e5) 42%,transparent)!important;outline-offset:2px}
-html:root:root body .nav-search-wrap input{color:var(--dr-ink,#172033)!important;caret-color:var(--nav-accent,#4f46e5)!important}
-html:root:root body .nav-search-wrap input:focus{outline:none!important}
-
-/* Assignment and admin-builder controls: never clip their labels on narrow screens. */
-html:root:root body #screen-admin-tasks .btn,html:root:root body #mqBuilder .btn,html:root:root body #screen-written-admin .btn{white-space:normal!important;overflow-wrap:anywhere!important;min-width:0!important;max-width:100%!important;line-height:1.25!important}
-html:root:root body #mqList .mat-admin-item>button{white-space:normal!important;overflow-wrap:anywhere!important}
-@media(max-width:700px){
- html:root:root body #screen-admin-tasks .tk-pickbar{gap:5px!important}
- html:root:root body #screen-admin-tasks .tk-pickbar button{flex:1 1 105px!important;min-width:0!important;font-size:11px!important;padding:8px 7px!important}
- html:root:root body #screen-admin-tasks .tk-picks{max-height:260px!important}
- html:root:root body #mqList .mat-admin-item{align-items:stretch!important}
- html:root:root body #mqList .mat-admin-item>button{flex:1 1 88px!important;font-size:11px!important;padding:7px 6px!important}
- html:root:root body #screen-written-admin .written-submit-card .action-row .btn{flex:1 1 100px!important;font-size:11px!important;padding:8px 7px!important}
-}
-</style>
-
-<script id="mobile-navbar-v2-actions-and-more">
-(function(){
- 'use strict';
- const $=id=>document.getElementById(id);
- function init(){
-  const area=document.querySelector('.account-area');if(!area)return;
-  let primary=area.querySelector('.nav-mobile-primary');
-  if(!primary){primary=document.createElement('div');primary.className='nav-mobile-primary';area.prepend(primary);}
-  let secondary=area.querySelector('.nav-mobile-secondary');
-  if(!secondary){secondary=document.createElement('div');secondary.className='nav-mobile-secondary';area.appendChild(secondary);}
-  function move(id,parent){const el=$(id);if(el&&el.parentElement!==parent)parent.appendChild(el);}
-  function arrange(){
-   ['enableNotificationsBtn','authActionBtn','themeToggleBtn','navInboxBtn','navAnnounceBtn','navAssignBtn'].forEach(id=>move(id,primary));
-   move('profileBtn',secondary);
-   const more=area.querySelector('.nav-more-wrap');if(more&&more.parentElement!==secondary)secondary.appendChild(more);
-  }
-  arrange();
-  const observer=new MutationObserver(()=>arrange());observer.observe(area,{childList:true,subtree:true});
-  const menu=$('navMoreMenu');
-  if(menu&&!menu.dataset.v2Enhanced){
-   menu.dataset.v2Enhanced='1';
-   const items=[
-    ['drawerAdmin','🛡️','Admin dashboard','admin-only'],
-    ['drawerLogin','🔐','Sign in / Sign up','signed-out'],
-    ['navAssignBtn','📝','Assignments','signed-in'],
-    ['navInboxBtn','📬','Notifications','signed-in'],
-    ['navAnnounceBtn','📢','Announcements',''],
-    ['drawerDashboard','▦','My dashboard',''],
-    ['drawerProfile','♙','My profile','signed-in']
-   ];
-   const heading=document.createElement('div');heading.className='nav-menu-heading';heading.textContent='More options';
-   menu.appendChild(heading);
-   items.forEach(([id,icon,label,kind])=>{
-    const b=document.createElement('button');b.type='button';b.className='nav-more-extra';b.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.dataset.target=id;b.dataset.kind=kind;menu.appendChild(b);
-   });
-   menu.addEventListener('click',e=>{
-    const b=e.target.closest('.nav-more-extra');if(!b)return;
-    const target=$(b.dataset.target);if(target&&!target.hidden){target.click();}
-    menu.hidden=true;const trigger=$('navMoreBtn');if(trigger)trigger.setAttribute('aria-expanded','false');
-   });
-  }
-  function syncMenu(){
-   if(!menu)return;
-   menu.querySelectorAll('.nav-more-extra').forEach(b=>{
-    const t=$(b.dataset.target),kind=b.dataset.kind||'';
-    const logged=!!($('profileBtn')&&!$('profileBtn').hidden),admin=!!(window.currentProfile&&window.currentProfile.is_admin);
-    const shouldHide=!t||t.hidden||(kind==='signed-in'&&!logged)||(kind==='signed-out'&&logged)||(kind==='admin-only'&&!admin);
-    /* Avoid self-triggering the observer: only mutate hidden when its value changes. */
-    if(b.hidden!==shouldHide)b.hidden=shouldHide;
-   });
-  }
-  if(menu){
-   /* Observe only the profile control, never the menu items syncMenu itself updates. */
-   const profileControl=$('profileBtn');
-   if(profileControl)new MutationObserver(syncMenu).observe(profileControl,{attributes:true,attributeFilter:['hidden']});
-   syncMenu();
-   ['authActionBtn','profileBtn'].forEach(id=>{const el=$(id);if(el)el.addEventListener('click',()=>setTimeout(syncMenu,0));});
-  }
-  // Search feedback: preserve the site's existing search behavior while making focus/clear state reliable.
-  const search=$('siteSearch'),clear=$('clearSiteSearch');
-  if(search&&!search.dataset.v2Search){search.dataset.v2Search='1';
-   const sync=()=>{if(clear)clear.hidden=!search.value;search.setAttribute('aria-label','Search subjects, chapters, exams and names');};
-   search.addEventListener('input',sync);sync();
-   if(clear)clear.addEventListener('click',()=>{search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));search.focus();});
-  }
-  // Reliable scroll for navigation actions that switch sections after asynchronous work.
-  function activeSection(){return [...document.querySelectorAll('.wrap>section')].find(x=>!x.hidden&&!x.closest('[hidden]'))||null;}
-  function scrollActiveSection(el){
-   if(!el||!el.id||el.hidden)return;
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    if(!el.isConnected||el.hidden)return;
-    const bar=document.querySelector('.topbar');
-    const offset=(bar?bar.getBoundingClientRect().height:0)+7;
-    const y=window.scrollY+el.getBoundingClientRect().top-offset;
-    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
-   }));
-  }
-  let previousSection=activeSection();
-  const routeObserver=new MutationObserver(()=>{
-   const next=activeSection();
-   if(next&&next!==previousSection){previousSection=next;scrollActiveSection(next);}
-  });
-  routeObserver.observe(document.querySelector('.wrap')||document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
-  document.addEventListener('click',function(e){
-   const b=e.target.closest('button,a,[role="button"]');if(!b)return;
-   const routeLike=b.matches('.back-btn,[id^="nav"],[id^="drawer"],[id^="adminGo"],[id^="hubGo"],[id^="back"],[data-nav]');
-   if(!routeLike)return;
-   const before=activeSection();
-   [100,260,520].forEach(ms=>setTimeout(()=>{const after=activeSection();if(after&&after!==before){previousSection=after;scrollActiveSection(after);}},ms));
-  },true);
-
-  // Prevent leaving the app when Back is pressed on the root/home screen; inner routes
-  // continue to use the site's existing popstate router.
-  try{
-   const current=history.state||{};
-   if(!current.__appRootGuard){history.replaceState(Object.assign({},current,{screen:current.screen||'subjects',__appRootGuard:true}),'',location.href);}
-   if(!history.state.__appGuardEntry)history.pushState(Object.assign({},history.state,{screen:history.state.screen||'subjects',__appGuardEntry:true}),'',location.href);
-  }catch(e){}
-  window.addEventListener('popstate',function(e){
-   const visible=[...document.querySelectorAll('.wrap>section')].find(x=>!x.hidden);
-   const target=e.state||{};
-   if(visible&&visible.id==='screen-subjects'&&target.screen==='subjects'){
-    try{history.pushState({screen:'subjects',__appGuardEntry:true},'',location.pathname+location.search+'#subjects');}catch(err){}
-   }
-  });
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();
-</script>
-
 </html>
