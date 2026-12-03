@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3572,7 +3571,7 @@ function hideAllScreens(){
   document.querySelectorAll("[data-study-page]").forEach(function(s){ s.hidden = true; });
   document.querySelectorAll("[data-extra-page]").forEach(function(s){ s.hidden = true; });
   if($("screen-admin-study")) $("screen-admin-study").hidden = true;
-  ["screen-assignments","screen-recovery","screen-admin-tasks","screen-level","screen-admin-slider","screen-admin-mcq-add","screen-admin-materials","screen-admin-mcq-history","screen-admin-cq-history","screen-admin-exam-data","screen-live-class"].forEach(id=>{if($(id))$(id).hidden=true;});
+  ["screen-admin-exam-mgr","screen-assignments","screen-recovery","screen-admin-tasks","screen-level","screen-admin-slider","screen-admin-mcq-add","screen-admin-materials","screen-admin-mcq-history","screen-admin-cq-history","screen-admin-exam-data","screen-live-class"].forEach(id=>{if($(id))$(id).hidden=true;});
   if($("screen-profile")) $("screen-profile").hidden = true;
   if($("screen-admin")) $("screen-admin").hidden = true;
   if($("screen-messages")) $("screen-messages").hidden = true;
@@ -5585,6 +5584,11 @@ window.addEventListener("popstate", async function(e){
     case "materials":
       if(target.subject && target.chapter) showMaterials(target.subject, target.chapter);
       break;
+    case "sec":
+      hideAllScreens();
+      document.querySelectorAll('.wrap > section').forEach(s=>{s.hidden=true;});
+      if(target.id&&$(target.id)){ $(target.id).hidden=false; }
+      break;
     case "result":
       hideAllScreens();
       $("screen-result").hidden = false;
@@ -6414,7 +6418,7 @@ setTimeout(()=>{
  }
 
  /* ---------- wiring ---------- */
- $('liveCreateForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!admin())return;const btn=$('liveCreateForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Starting…';try{const r=await api('create',{title:$('liveTitle').value.trim(),subject:$('liveSubject').value.trim(),description:$('liveDescription').value.trim()});try{await (window.drLiveAllow&&window.drLiveAllow(r.class_id));}catch(e){}try{await (window.drLiveAllow&&window.drLiveAllow(r.class_id));}catch(e){}$('liveCreateForm').reset();activeClass=r.class_id;try{if(typeof sendArbijoyPushEvent==='function')void sendArbijoyPushEvent({event:'live_started',title:$('liveTitle').value||r.title||'Live class',subject:r.subject||'',class_id:r.class_id});}catch(e){}await connectRoom(r,true);}catch(err){alert('Could not create class: '+err.message);showList();}finally{btn.disabled=false;btn.textContent='Create & Start Live';}});
+ $('liveCreateForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!admin())return;const btn=$('liveCreateForm').querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='Starting…';try{const r=await api('create',{title:$('liveTitle').value.trim(),subject:$('liveSubject').value.trim(),description:$('liveDescription').value.trim()});try{await (window.drLiveAllow&&window.drLiveAllow(r.class_id));}catch(e){}$('liveCreateForm').reset();activeClass=r.class_id;try{if(typeof sendArbijoyPushEvent==='function')void sendArbijoyPushEvent({event:'live_started',title:$('liveTitle').value||r.title||'Live class',subject:r.subject||'',class_id:r.class_id});}catch(e){}await connectRoom(r,true);}catch(err){alert('Could not create class: '+err.message);showList();}finally{btn.disabled=false;btn.textContent='Create & Start Live';}});
  $('refreshLiveClasses')?.addEventListener('click',loadClasses);
  $('liveSoundBtn')?.addEventListener('click',async()=>{try{await room.startAudio();}catch(e){}
       studentMicReady=!!data._mic;syncStudentMic();$('liveSoundBtn').hidden=room?room.canPlaybackAudio!==false:true;$('liveAudioSink').querySelectorAll('audio').forEach(a=>{const p=a.play();if(p&&p.catch)p.catch(()=>{});});});
@@ -6476,7 +6480,7 @@ setTimeout(()=>{
 <script id="admin-separated-pages">
 (function(){
  const $=id=>document.getElementById(id);
- function showPage(id,title){if(typeof hideAllScreens==='function')hideAllScreens();document.querySelectorAll('.wrap > section').forEach(x=>x.hidden=true);$(id).hidden=false;if($('topSub'))$('topSub').textContent=title;window.scrollTo({top:0,behavior:'smooth'});}
+ function showPage(id,title){try{window.drPushSec&&window.drPushSec(id);}catch(e){}if(typeof hideAllScreens==='function')hideAllScreens();document.querySelectorAll('.wrap > section').forEach(x=>x.hidden=true);$(id).hidden=false;if($('topSub'))$('topSub').textContent=title;window.scrollTo({top:0,behavior:'smooth'});}
  function moveHistoryCards(){
    const mcq=$('adminObjectiveHistory')?.closest('.profile-card'),cq=$('adminCqHistory')?.closest('.profile-card');
    if(mcq&&$('adminMcqHistoryPageContent')&&!$('adminMcqHistoryPageContent').contains(mcq))$('adminMcqHistoryPageContent').appendChild(mcq);
@@ -9374,7 +9378,7 @@ html:root:root body .nav-search-wrap{height:36px!important}
   const box=$('mqList');if(!box)return;box.innerHTML='';
   if(!cRows.length){box.innerHTML='<div class="mat-admin-empty">No exams added from the app yet.</div>';return;}
   cRows.slice().reverse().forEach(r=>{
-   const row=document.createElement('div');row.className='mat-admin-item'+(r.active===false?' mq-off':'');
+   const row=document.createElement('div');row.className='mat-admin-item'+(r.active===false?' mq-off':'');row.dataset.id=r.id;
    row.innerHTML='<div class="mi-ic">🧩</div><div class="mi-tx"><strong>'+esc(r.exam_name)+'</strong><small>'+esc(r.subject)+' · '+esc(r.chapter)+' · '+(r.questions||[]).length+' questions · '+r.exam_time+' min'+(r.active===false?' · hidden':'')+'</small></div>';
    const mk=(t,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.addEventListener('click',fn);row.appendChild(b);};
    mk('✏️ Edit',()=>{
@@ -9980,6 +9984,11 @@ html:is([data-accent="green"],[data-accent="purple"],[data-accent="teal"],[data-
 
 
 
+
+
+
+
+
 <style id="v50-premium">
 /* =====================================================================
    v50 · premium study-platform layer
@@ -10520,6 +10529,170 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
  .ad-center{padding:16px!important}
 }
 
+/* =====================================================================
+   v50e · compact phone navbar, premium menu dot button + search, glass top performers,
+          theme-wise buttons, admin pages, mobile responsiveness
+   ===================================================================== */
+/* ---------- phone navbar: much shorter, one line of actions ---------- */
+@media(max-width:700px){
+ html:root:root body .topbar-inner{padding:4px 8px!important;gap:4px 6px!important}
+ html:root:root body .brand{padding:2px 12px 2px 4px!important;border-radius:14px!important;gap:8px!important}
+ html:root:root body .brand .seal{width:30px!important;height:30px!important;flex:0 0 30px!important;border-radius:10px!important}
+ html:root:root body .brand-text{font-size:16px!important}
+ html:root:root body .brand-sub{font-size:9.5px!important}
+ html:root:root body .nav-search-wrap{height:34px!important;border-radius:12px!important}
+ html:root:root body .nav-search-wrap input{font-size:13.5px!important}
+ html:root:root body .nav-search-wrap:after,html:root:root body .nav-search-wrap>button:not(#clearSiteSearch){width:28px!important;height:28px!important;right:3px!important}
+ html:root:root body .account-area .account-btn:not(#profileBtn){flex:1 1 0!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:0 5px!important;font-size:11.5px!important;border-radius:11px!important;gap:3px!important;letter-spacing:0}
+ html:root:root body .account-area .account-btn.nav-inbox{flex:0 0 38px!important;min-width:38px!important;padding:0!important}
+ html:root:root body .account-area .account-btn.nav-assign{flex:1.5 1 0!important}
+ html:root:root body .account-area .account-btn .an-ic,html:root:root body .account-area #themeToggleIcon{font-size:14px!important}
+ html:root:root body .account-area #profileBtn{height:36px!important;min-height:36px!important;padding:2px 12px 2px 3px!important}
+ html:root:root body #profileBtn .nav-profile-avatar{width:28px!important;height:28px!important}
+ html:root:root body .nav-break{margin:-2px 0!important}
+ html:root:root body .menu-trigger{width:36px!important;height:36px!important;flex:0 0 36px!important}
+ .nav-assign .as-count{min-width:17px!important;height:17px!important;font-size:10.5px!important;padding:0 4px!important;margin-left:2px!important}
+}
+/* ---------- the 3-dot menu button ---------- */
+html:root:root body .menu-trigger{position:relative;width:38px;height:38px;flex:0 0 38px;padding:0!important;border:0!important;border-radius:13px!important;overflow:hidden;background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#db2777)!important;box-shadow:0 10px 20px -10px rgba(79,70,229,.9),inset 0 1px 0 rgba(255,255,255,.35)!important;transition:transform .35s var(--v50-ease),box-shadow .35s}
+html:root:root body .menu-trigger:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 16px 26px -10px rgba(79,70,229,.95),inset 0 1px 0 rgba(255,255,255,.4)!important}
+html:root:root body .menu-trigger:active{transform:scale(.94)}
+html:root:root body .menu-trigger:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%);transform:translateX(-130%);transition:transform .8s}
+html:root:root body .menu-trigger:hover:before{transform:translateX(130%)}
+html:root:root body .menu-trigger>span{position:absolute!important;top:50%;left:50%;width:5px!important;height:5px!important;margin:-2.5px 0 0 -2.5px!important;border-radius:50%!important;background:#fff!important;transition:transform .55s var(--v50-ease),width .35s,height .35s,margin .35s,border-radius .35s,opacity .25s!important}
+html:root:root body .menu-trigger>span:nth-child(1){transform:translateX(-9px)!important}
+html:root:root body .menu-trigger>span:nth-child(2){transform:none!important}
+html:root:root body .menu-trigger>span:nth-child(3){transform:translateX(9px)!important;width:5px!important}
+html:root:root body .menu-trigger:hover>span:nth-child(1){transform:translateX(-11px)!important}
+html:root:root body .menu-trigger:hover>span:nth-child(3){transform:translateX(11px)!important}
+html.drawer-open:root:root body .menu-trigger>span:nth-child(1){width:20px!important;height:3px!important;margin:-1.5px 0 0 -10px!important;border-radius:3px!important;transform:rotate(45deg)!important}
+html.drawer-open:root:root body .menu-trigger>span:nth-child(2){opacity:0!important;transform:scale(0)!important}
+html.drawer-open:root:root body .menu-trigger>span:nth-child(3){width:20px!important;height:3px!important;margin:-1.5px 0 0 -10px!important;border-radius:3px!important;transform:rotate(-45deg)!important}
+
+/* ---------- search bar ---------- */
+html:root:root body .nav-search-wrap{position:relative;transition:box-shadow .35s,border-color .35s,transform .35s var(--v50-ease)!important}
+html:root:root body .nav-search-wrap>span[aria-hidden]{transition:transform .4s var(--v50-ease),color .3s;font-weight:900}
+html:root:root body .nav-search-wrap.focus>span[aria-hidden]{transform:scale(1.2) rotate(-8deg);color:var(--dr-pink,#d63a78)}
+html:root:root body .nav-search-wrap.focus{transform:translateY(-1px);border-color:var(--dr-pink,#d63a78)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--dr-pink,#d63a78) 20%,transparent),0 18px 30px -20px var(--dr-pink,#d63a78)!important}
+html:root:root body .nav-search-wrap input{color:var(--dr-ink,#1a1830)!important;-webkit-text-fill-color:var(--dr-ink,#1a1830)!important;font-weight:700}
+html:root:root body .nav-search-wrap input::placeholder{color:var(--dr-muted,#5a5645);opacity:.75;font-weight:600;transition:opacity .3s}
+html:root:root body .nav-search-wrap.focus input::placeholder{opacity:.4}
+html:root:root body .nav-search-wrap:before{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,#4f46e5,#d63a78,#f59e0b);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--v50-ease);pointer-events:none}
+html:root:root body .nav-search-wrap.focus:before{transform:scaleX(1)}
+html:root:root body #clearSiteSearch{width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--dr-ink,#1a1830) 14%,transparent)!important;color:var(--dr-ink,#1a1830)!important;transition:transform .25s var(--v50-ease),background .2s}
+html:root:root body #clearSiteSearch:hover{transform:rotate(90deg);background:color-mix(in srgb,#ef4444 30%,transparent)!important}
+
+/* ---------- home slider: top performers as clean glass ---------- */
+html:root:root body #homeHeroCarousel .hero-top-three:before{background:linear-gradient(to bottom,rgba(10,10,32,.30),rgba(10,10,32,0))!important}
+html:root:root body #homeHeroCarousel .hero-top-user{background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:18px!important;padding:8px 14px 8px 10px!important;backdrop-filter:blur(10px) saturate(1.5);-webkit-backdrop-filter:blur(10px) saturate(1.5);box-shadow:0 12px 26px -16px rgba(0,0,0,.7)!important;transition:transform .35s var(--v50-ease),box-shadow .35s}
+html:root:root body #homeHeroCarousel .hero-top-user:hover{transform:translateY(-3px)}
+html:root:root body #homeHeroCarousel .hero-top-user *{color:#fff!important}
+html:root:root body #homeHeroCarousel .hero-top-user strong{-webkit-text-fill-color:#fff!important;background:none!important;text-shadow:0 2px 10px rgba(0,0,0,.65);font-weight:900!important}
+html:root:root body #homeHeroCarousel .hero-top-user small{opacity:.9;-webkit-text-fill-color:currentColor!important}
+html:root:root body #homeHeroCarousel .hero-top-user small b{color:#ffd166!important;-webkit-text-fill-color:#ffd166!important}
+html:root:root body #homeHeroCarousel .hero-top-row .hero-top-user:first-child{border-color:rgba(255,209,102,.8)!important;background:linear-gradient(135deg,rgba(255,209,102,.26),rgba(255,255,255,.08))!important;box-shadow:0 0 0 1px rgba(255,209,102,.35),0 16px 30px -14px rgba(255,209,102,.75)!important}
+html:root:root body #homeHeroCarousel .hero-top-user.me{border-color:#7dd3fc!important}
+html:root:root body #homeHeroCarousel .hero-top-user .medal{filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));font-size:24px}
+html:root:root body #homeHeroCarousel .hero-top-user:after,html:root:root body #homeHeroCarousel .hero-top-user:before{display:none!important}
+
+/* ---------- all buttons follow the theme (text always readable) ---------- */
+html:root:root body :is(.btn-primary,button.btn.btn-primary){background:linear-gradient(135deg,var(--dr-btn,#17162b),color-mix(in srgb,var(--dr-btn,#17162b) 72%,var(--dr-pink,#d63a78) 28%))!important;color:var(--dr-btn-fg,#fff)!important;-webkit-text-fill-color:var(--dr-btn-fg,#fff)!important;border:0!important;box-shadow:0 14px 26px -14px color-mix(in srgb,var(--dr-btn,#17162b) 80%,transparent)!important}
+html:root:root body :is(.btn-primary,button.btn.btn-primary) *{color:inherit!important;-webkit-text-fill-color:inherit!important}
+html:root:root body :is(.btn-ghost,button.btn.btn-ghost){background:color-mix(in srgb,var(--dr-card,#fff) 82%,transparent)!important;color:var(--dr-ink,#1a1830)!important;-webkit-text-fill-color:var(--dr-ink,#1a1830)!important;border:1px solid var(--dr-line,#e2d4b4)!important}
+html:root:root body :is(.btn-ghost,.btn-primary):hover{filter:brightness(1.06)}
+html:root:root body .account-area .account-btn#authActionBtn:not(#profileBtn):not(#navAnnounceBtn){background:linear-gradient(135deg,var(--dr-btn,#17162b),color-mix(in srgb,var(--dr-btn,#17162b) 72%,var(--dr-pink,#d63a78) 28%))!important;color:var(--dr-btn-fg,#fff)!important;-webkit-text-fill-color:var(--dr-btn-fg,#fff)!important}
+html:root:root body .account-area .account-btn#authActionBtn *{color:inherit!important;-webkit-text-fill-color:inherit!important}
+html:root:root body .menu-trigger{background:linear-gradient(135deg,var(--dr-btn,#17162b),color-mix(in srgb,var(--dr-btn,#17162b) 60%,var(--dr-pink,#d63a78) 40%))!important}
+html:root:root body .menu-trigger>span{background:var(--dr-btn-fg,#fff)!important}
+html:root:root body .admin-action-card:not(.ac-card),html:root:root body .st-mini{color:var(--dr-ink,#1a1830)!important}
+html:root:root body .tp-actions .btn,html:root:root body .am-send,html:root:root body #tkCreate,html:root:root body #mqPublish{color:var(--dr-btn-fg,#fff)!important}
+
+/* ---------- admin dashboard: other sections like the control center ---------- */
+html:root:root body #screen-admin>.profile-card.admin-card{position:relative;overflow:hidden;padding:20px!important;margin-top:18px;border-radius:30px!important;border:1px solid var(--dr-line,#e2d4b4)!important;background:linear-gradient(160deg,var(--dr-card,#fff),color-mix(in srgb,var(--dr-card,#fff) 92%,#7c5cff 8%))!important;box-shadow:0 22px 40px -30px rgba(79,70,229,.6)}
+html:root:root body #screen-admin>.profile-card.admin-card:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:5px;border-radius:0 5px 5px 0;background:linear-gradient(180deg,#6366f1,#d63a78)}
+html:root:root body #adminNotifyCard:before{background:linear-gradient(180deg,#0ea5e9,#06b6d4)!important}
+html:root:root body #adminTopCard:before{background:linear-gradient(180deg,#f97316,#f59e0b)!important}
+html:root:root body #screen-admin>.profile-card.admin-card>h3{margin:0 0 0 8px!important;font-size:20px!important;font-weight:900;display:flex!important;align-items:center;gap:10px}
+html:root:root body #screen-admin>.profile-card.admin-card.acc>h3{cursor:pointer;min-height:44px}
+html:root:root body #screen-admin>.profile-card.admin-card.acc:not(.open)>h3{margin-bottom:0!important}
+
+/* ---------- admin pages: assignments, MCQ adding, exam manager ---------- */
+#adminTasksContent,#adminMcqAddContent,#screen-admin-exam-mgr>div:not(.admin-head){display:grid;gap:16px}
+#adminTasksContent .admin-card,#adminMcqAddContent .admin-card,#screen-admin-exam-mgr .admin-card{padding:20px!important;border-radius:28px!important;border:1px solid var(--dr-line,#e2d4b4)!important;background:linear-gradient(160deg,var(--dr-card,#fff),color-mix(in srgb,var(--dr-card,#fff) 92%,#7c5cff 8%))!important;box-shadow:0 22px 40px -32px rgba(79,70,229,.6)}
+#adminTasksContent .admin-card>h3,#adminMcqAddContent .admin-card>h3,#screen-admin-exam-mgr .admin-card>h3{display:flex;align-items:center;gap:10px;margin:0 0 14px!important;font-size:19px!important;font-weight:900}
+#adminTasksContent .mat-admin-form,#adminMcqAddContent .mat-admin-form{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin-bottom:14px}
+#adminTasksContent .mat-admin-form .wide,#adminMcqAddContent .mat-admin-form .wide{grid-column:1/-1}
+#adminTasksContent label,#adminMcqAddContent label,#screen-admin-exam-mgr label{display:grid;gap:6px;font-size:12.5px;font-weight:800;color:var(--dr-muted,#5a5645);letter-spacing:.02em}
+#adminTasksContent :is(input:not([type=checkbox]),select,textarea),#adminMcqAddContent :is(input:not([type=checkbox]),select,textarea),#screen-admin-exam-mgr :is(input,select){width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--dr-line,#d9dce6);background:var(--dr-card,#fff);color:var(--dr-ink,#1a1830);font:inherit;font-weight:600;transition:border-color .25s,box-shadow .25s}
+#adminTasksContent :is(input,select,textarea):focus,#adminMcqAddContent :is(input,select,textarea):focus,#screen-admin-exam-mgr :is(input,select):focus{outline:0;border-color:var(--dr-pink,#d63a78);box-shadow:0 0 0 4px color-mix(in srgb,var(--dr-pink,#d63a78) 18%,transparent)}
+#adminTasksContent .btn,#adminMcqAddContent .btn{min-height:46px}
+.tk-row,.em-row-item,.mat-admin-item{border-radius:20px!important}
+.em-row{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px}
+.em-chapter h3{font-size:16px!important}
+.em-row-item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;margin:0 0 10px;border:1px solid var(--dr-line,#e2d4b4);background:linear-gradient(160deg,var(--dr-card,#fff),color-mix(in srgb,var(--dr-card,#fff) 92%,#7c5cff 8%))}
+.em-row-item.off{opacity:.62}
+.em-info{flex:1 1 200px;min-width:0}.em-info b{display:block;font-size:15px;font-weight:850;color:var(--dr-ink,#1a1830)}.em-info span{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:var(--dr-muted,#5a5645)}
+.em-tags{display:flex;gap:6px;margin-top:6px}.em-tags em{font-style:normal;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:900}.em-tags .bi{background:rgba(99,102,241,.16);color:#4338ca}.em-tags .add{background:rgba(22,163,74,.16);color:#15803d}.em-tags .hid{background:#fee2e2;color:#b91c1c}
+.em-act{display:flex;gap:8px;flex-wrap:wrap}
+.em-act button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:13px;font-weight:800;font-size:13px;background:rgba(124,92,255,.14);color:var(--dr-ink,#1a1830);transition:transform .2s var(--v50-ease),background .2s}
+.em-act button:hover{transform:translateY(-2px);background:rgba(124,92,255,.24)}.em-act button.danger{background:rgba(239,68,68,.14);color:#b91c1c}
+@media(max-width:700px){
+ #adminTasksContent .mat-admin-form,#adminMcqAddContent .mat-admin-form{grid-template-columns:1fr}
+ .em-row{grid-template-columns:1fr}
+ #adminTasksContent .admin-card,#adminMcqAddContent .admin-card,#screen-admin-exam-mgr .admin-card{padding:16px!important;border-radius:24px!important}
+ .tk-act,.em-act{width:100%}.tk-act>*,.em-act>*{flex:1 1 calc(50% - 6px)}
+ .tk-act .btn{width:100%}
+ #adminMcqAddContent .tp-actions .btn,#tkCreate,#mqPublish{width:100%}
+ .tk-pickbar{flex-direction:column;align-items:stretch}.tk-pickbar .btn{width:100%}
+ .mq-tabs{display:flex;width:100%}.mq-tabs button{flex:1;text-align:center}
+ .mat-admin-item{flex-wrap:wrap}.mat-admin-item button{flex:1 1 calc(33% - 6px)}
+}
+
+/* ---------- general phone responsiveness ---------- */
+html,body{max-width:100%}
+body{overflow-x:hidden}
+@media(max-width:700px){
+ .wrap{padding-left:12px!important;padding-right:12px!important}
+ img,video,canvas,svg{max-width:100%}
+ table{display:block;max-width:100%;overflow-x:auto}
+ .modal,.auth-modal,.fancy-modal>div{max-width:calc(100vw - 20px)!important}
+ .lede{padding:20px 16px!important}.lede h2{font-size:clamp(24px,7vw,32px)!important}
+ .profile-head{padding:78px 16px 18px!important}
+ .px-badges{grid-template-columns:1fr 1fr}.ad-quick{grid-template-columns:1fr 1fr}
+ .hx-guest,.hx-user{padding:20px 16px!important}
+ .hx-card,.hx-step{padding:18px 16px}
+ .as-card,.tk-row{padding:14px!important}
+ .ws-panel,.am-panel,.qp-panel{width:100%}
+ .live-layout{grid-template-columns:1fr!important}
+ .site-footer{padding-left:14px;padding-right:14px}
+}
+@media(max-width:380px){
+ html:root:root body .account-area .account-btn:not(#profileBtn){font-size:10.5px!important;padding:0 3px!important}
+ .hs-grid{gap:8px}.hs-card{padding:12px 10px!important}
+}
+@media(max-width:700px){
+ html:root:root body .nav-search-wrap>span[aria-hidden]{width:26px!important;height:26px!important;font-size:14px!important;right:4px!important;top:50%!important;left:auto!important;transform:translateY(-50%)!important}
+ html:root:root body .nav-search-wrap.focus>span[aria-hidden]{transform:translateY(-50%) scale(1.15) rotate(-8deg)!important}
+ html:root:root body .brand{overflow:visible!important}
+ html:root:root body .account-area .account-btn:not(#profileBtn){flex:1 1 auto!important}
+ html:root:root body .account-area .account-btn.nav-inbox{flex:0 0 38px!important}
+}
+@media(max-width:440px){
+ html:root:root body .account-area .account-btn:not(.nav-inbox) .an-ic,html:root:root body .account-area #themeToggleIcon{display:none!important}
+}
+@media(max-width:700px){
+ html:root:root body .nav-search-wrap>span[aria-hidden="true"]{flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;font-size:14px!important;margin:0 4px 0 0!important;transform:none!important;border-radius:50%!important;order:3}
+ html:root:root body .nav-search-wrap.focus>span[aria-hidden="true"]{transform:scale(1.12) rotate(-8deg)!important}
+ html:root:root body .account-area .account-btn:not(#profileBtn){flex:1 1 0!important;min-width:max-content!important;padding:0 9px!important}
+ html:root:root body .account-area .account-btn.nav-inbox{flex:0 0 38px!important;min-width:38px!important;padding:0!important}
+ html:root:root body .brand .seal{margin:0!important;transform:none!important}
+}
+@media(max-width:440px){
+ html:root:root body .account-area .account-btn:not(#profileBtn){font-size:10.5px!important;padding:0 6px!important;gap:2px!important}
+ html:root:root body .topbar-inner{column-gap:4px!important}
+ html:root:root body .account-area .account-btn.nav-inbox{flex:0 0 34px!important;min-width:34px!important}
+}
+
 </style>
 <script id="v50-premium-js">
 (function(){
@@ -10978,7 +11151,7 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
   if(typeof hideAllScreens==='function')hideAllScreens();
   document.querySelectorAll('.wrap > section').forEach(s=>{s.hidden=true;});
   pg.hidden=false;if($('topSub'))$('topSub').textContent='Account Recovery';
-  try{pushScreen('recovery',{});}catch(e){}
+  try{window.drPushSec&&window.drPushSec('screen-recovery');}catch(e){}
   try{(document.scrollingElement||document.body).scrollTo({top:0});document.body.scrollTo({top:0});}catch(e){}
  }
  async function profileExtras(){
@@ -11146,6 +11319,7 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
   if(typeof hideAllScreens==='function')hideAllScreens();
   document.querySelectorAll('.wrap > section').forEach(s=>{s.hidden=true;});
   const pg=$(id);if(pg)pg.hidden=false;if($('topSub')&&title)$('topSub').textContent=title;
+  try{window.drPushSec&&window.drPushSec(id);}catch(e){}
   try{document.body.scrollTo({top:0});(document.scrollingElement||document.body).scrollTo({top:0});}catch(e){}
  }
  window.drOpenPage=openPage;
@@ -11268,13 +11442,14 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
   const host=$('screen-admin');if(!host||host.dataset.v50)return;host.dataset.v50='1';
   const grid=host.querySelector('.admin-actions-grid');const card=grid&&grid.closest('.profile-card');if(!card)return;
   const mkProxy=(id,ic,title,desc,fn)=>{const b=document.createElement('button');b.className='admin-action-card';b.id=id;b.type='button';b.innerHTML=ic+'<span>'+title+'</span><small>'+desc+'</small>';b.addEventListener('click',fn);return b;};
+  const mgrBtn=mkProxy('adminGoExamMgr','🗂️','Manage MCQ Exams','Hide, edit or delete any MCQ exam',()=>{if(window.drExamMgr)window.drExamMgr.open();});
   const tasksBtn=mkProxy('adminGoTasks','📝','Assignments','Give work, check photos, award points',()=>window.drAssignAdmin.open());
   const stuBtn=mkProxy('adminGoStudents','👥','All Students','Open any student’s full profile',()=>{const b=$('adminStatUsers');if(b)b.click();});
   const annBtn=mkProxy('adminGoAnnounce','📢','Announcements','Post news and read student comments',()=>{const b=$('navAnnounceBtn');if(b)b.click();});
   const liveBtn=mkProxy('adminGoLive','🔴','Live Class','Start or manage a live class',()=>{const b=$('drawerLiveClass');if(b)b.click();});
   const E={};['adminGoSubjects','adminGoWritten','adminGoMaterials','adminGoMcqAdd','adminGoSlider','adminGoMcqHistory','adminGoCqHistory','adminGoExamDataManager','adminGoLeaderboard','adminGoStudyMonitor'].forEach(id=>{E[id]=$(id);});
-  E.adminGoTasks=tasksBtn;E.adminGoStudents=stuBtn;E.adminGoAnnounce=annBtn;E.adminGoLive=liveBtn;
-  const G=[['📝 Exams','Create and manage exams','#6366f1','#8b5cf6',['adminGoMcqAdd','adminGoWritten','adminGoSubjects','adminGoExamDataManager']],
+  E.adminGoTasks=tasksBtn;E.adminGoExamMgr=mgrBtn;E.adminGoStudents=stuBtn;E.adminGoAnnounce=annBtn;E.adminGoLive=liveBtn;
+  const G=[['📝 Exams','Create and manage exams','#6366f1','#8b5cf6',['adminGoMcqAdd','adminGoExamMgr','adminGoWritten','adminGoSubjects','adminGoExamDataManager']],
            ['📊 Results','Marks, history and rankings','#0ea5e9','#06b6d4',['adminGoMcqHistory','adminGoCqHistory','adminGoLeaderboard']],
            ['🎬 Content & live','Materials, slider, news and classes','#f97316','#f59e0b',['adminGoMaterials','adminGoSlider','adminGoAnnounce','adminGoLive']],
            ['👥 Students','People, study and assignments','#ec4899','#f43f5e',['adminGoStudents','adminGoStudyMonitor','adminGoTasks']]];
@@ -11293,7 +11468,7 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
    });
    card.appendChild(sec);
   });
-  [tasksBtn,stuBtn,annBtn,liveBtn].forEach(b=>{if(!b.classList.contains('ac-card')){const sp=b.querySelector('span'),sm=b.querySelector('small');const em=b.firstChild.textContent.trim();b.className='admin-action-card ac-card';b.innerHTML='<i class="ac-ic">'+em+'</i><span>'+esc(sp.textContent)+'</span><small>'+esc(sm.textContent)+'</small><b class="ac-go">→</b>';}});
+  [mgrBtn,tasksBtn,stuBtn,annBtn,liveBtn].forEach(b=>{if(!b.classList.contains('ac-card')){const sp=b.querySelector('span'),sm=b.querySelector('small');const em=b.firstChild.textContent.trim();b.className='admin-action-card ac-card';b.innerHTML='<i class="ac-ic">'+em+'</i><span>'+esc(sp.textContent)+'</span><small>'+esc(sm.textContent)+'</small><b class="ac-go">→</b>';}});
   const stats=host.querySelector('.admin-stats');if(stats&&stats.parentNode)stats.parentNode.insertBefore(card,stats.nextSibling);
   $('adFind').addEventListener('input',()=>{const q=$('adFind').value.trim().toLowerCase();card.querySelectorAll('.ad-group').forEach(g=>{let any=false;g.querySelectorAll('.ac-card').forEach(c=>{const hit=!q||c.textContent.toLowerCase().indexOf(q)>-1;c.style.display=hit?'':'none';if(hit)any=true;});g.style.display=any?'':'none';});});
   /* tidy up the stat tiles */
@@ -11381,7 +11556,7 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
    $('backFromAssign').addEventListener('click',()=>{if(window.drShowHome)window.drShowHome();else{openPage('screen-subjects','Choose a subject to begin');}});
   }
   openPage('screen-assignments','Assignments');
-  try{pushScreen('assignments',{});}catch(e){}
+  
   drawAssignList();pollAssign();
  }
  function asStatus(t){
@@ -11547,8 +11722,185 @@ html:root:root body .account-area .account-btn.nav-assign.calm .as-count{display
   }catch(e){try{toast(/column|allowed_users/i.test(String(e.message||e))?'Run setup-v52.sql in Supabase to limit a class to chosen students.':'Could not limit the class: '+(e.message||e),'error',5000);}catch(x){}}
   LV.pick.clear();w.value='all';$('livePickWrap').hidden=true;
  };
+
+ /* ================= 16. history, scroll, drawer options, search ================= */
+ window.drPushSec=function(id){
+  try{
+   if(typeof historyNavInProgress!=='undefined'&&historyNavInProgress)return;
+   const st=history.state;if(st&&st.screen==='sec'&&st.id===id)return;
+   history.pushState({screen:'sec',id:id},'','#'+String(id).replace('screen-',''));
+  }catch(e){}
+ };
+ /* every in-app Back button behaves like the phone's Back button: straight to the previous page */
+ document.addEventListener('click',function(e){
+  const b=e.target.closest&&e.target.closest('.back-btn');if(!b||b.dataset.native)return;
+  try{if(typeof state!=='undefined'&&(state.examInProgress||state.writtenInProgress))return;}catch(x){}
+  if(history.state&&history.length>1){e.preventDefault();e.stopImmediatePropagation();history.back();}
+ },true);
+ /* scroll: a newly opened page starts at its top; going back restores where you were */
+ const POS={};let popping=false,posTick=false;
+ const hkey=()=>location.hash+'|'+JSON.stringify(history.state||{});
+ function jump(y){try{window.scrollTo({top:y,behavior:'instant'});document.body.scrollTo({top:y,behavior:'instant'});}catch(e){window.scrollTo(0,y);document.body.scrollTop=y;}}
+ document.addEventListener('scroll',()=>{if(popping||posTick)return;posTick=true;setTimeout(()=>{posTick=false;POS[hkey()]=scrollY();},120);},true);
+ window.addEventListener('popstate',()=>{popping=true;setTimeout(()=>{jump(POS[hkey()]||0);},200);setTimeout(()=>{popping=false;},650);});
+ (function(){
+  const wrap=document.querySelector('.wrap');if(!wrap)return;
+  new MutationObserver(ms=>{
+   if(popping)return;
+   for(const m of ms){if(m.attributeName==='hidden'&&m.target.matches&&m.target.matches('section[id^="screen-"]')&&!m.target.hidden){jump(0);break;}}
+  }).observe(wrap,{attributes:true,attributeFilter:['hidden'],subtree:true});
+ })();
+
+ /* more options in the 3-dot menu */
+ function drawerMore(){
+  const nav=document.querySelector('#sideDrawer .drawer-nav');if(!nav||$('drawerAnn'))return;
+  const closeD=()=>{const c=$('drawerClose');if(c)c.click();};
+  const item=(id,ic,label,fn,who)=>{const b=document.createElement('button');b.id=id;b.dataset.who=who;b.hidden=true;b.innerHTML='<span>'+ic+'</span> '+label;b.addEventListener('click',()=>{closeD();setTimeout(fn,320);});return b;};
+  const click=id=>()=>{const t=$(id);if(t)t.click();};
+  const items=[
+   item('drawerAnn','📢','Announcements',click('navAnnounceBtn'),'all'),
+   item('drawerMsg','💬','Messages',click('navMessagesBtn'),'user'),
+   item('drawerTheme','🎨','Theme',()=>{const t=$('themeToggleBtn');if(t)t.click();},'all'),
+   item('drawerHelp','📞','Contact & Help',()=>{const f=document.querySelector('.site-footer');if(f)f.scrollIntoView({behavior:'smooth'});},'all'),
+   item('drawerAMcq','🧩','MCQ Exam Adding',click('adminGoMcqAdd'),'admin'),
+   item('drawerAMgr','🗂️','Manage MCQ Exams',()=>{if(window.drExamMgr)window.drExamMgr.open();},'admin'),
+   item('drawerACq','✍️','CQ Exam Adding',click('adminGoWritten'),'admin'),
+   item('drawerAAs','📝','Assignments (check work)',()=>{if(window.drAssignAdmin)window.drAssignAdmin.open();},'admin'),
+   item('drawerASl','🖼️','Home Slider',click('adminGoSlider'),'admin'),
+   item('drawerAStu','👥','All Students',click('adminStatUsers'),'admin')
+  ];
+  const login=$('drawerLogin');items.forEach(b=>nav.insertBefore(b,login));
+  [].slice.call(nav.children).forEach((b,i)=>b.style.setProperty('--i',i));
+ }
+ setInterval(()=>{
+  const p=me(),admin=!!(p&&p.is_admin),user=!!p;
+  document.querySelectorAll('#sideDrawer .drawer-nav [data-who]').forEach(b=>{const w=b.dataset.who;b.hidden=!(w==='all'||(w==='user'&&user)||(w==='admin'&&admin));});
+ },800);
+ /* search: rotating hints and "/" to focus */
+ (function(){
+  const inp=$('siteSearch');if(!inp)return;
+  const hints=['Search subjects…','Search chapters…','Search MCQ exams…','Search CQ exams…','Try: ICT, Physics, Chapter 3…'];let k=0;
+  setInterval(()=>{if(document.activeElement===inp||inp.value)return;k=(k+1)%hints.length;inp.placeholder=hints[k];},2600);
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();inp.focus();}});
+  const wrap=inp.closest('.nav-search-wrap');
+  if(wrap){inp.addEventListener('input',()=>wrap.classList.toggle('has-text',!!inp.value));inp.addEventListener('focus',()=>wrap.classList.add('focus'));inp.addEventListener('blur',()=>wrap.classList.remove('focus'));}
+ })();
+
+ /* ================= 17. exam manager: hide / edit / delete any MCQ exam ================= */
+ const HID={items:[],backup:new Map()};
+ const hk=(s,c,e)=>s+'|||'+c+'|||'+e;
+ function applyHidden(){
+  try{
+   const set=new Set(HID.items.map(x=>hk(x.s,x.c,x.e)));let changed=false;
+   HID.items.forEach(x=>{
+    const ch=examData[x.s]&&examData[x.s].chapters&&examData[x.s].chapters[x.c];
+    const ex=ch&&ch.exams&&ch.exams[x.e];
+    if(ex&&!ex._dbId){HID.backup.set(hk(x.s,x.c,x.e),ex);delete ch.exams[x.e];changed=true;}
+   });
+   HID.backup.forEach((obj,k)=>{
+    if(set.has(k))return;
+    const [s,c,e]=k.split('|||');
+    if(!examData[s])return;examData[s].chapters=examData[s].chapters||{};
+    if(!examData[s].chapters[c])examData[s].chapters[c]={exams:{},_custom:true};
+    examData[s].chapters[c].exams=examData[s].chapters[c].exams||{};
+    if(!examData[s].chapters[c].exams[e]){examData[s].chapters[c].exams[e]=obj;changed=true;}
+    HID.backup.delete(k);
+   });
+   if(changed){try{renderSubjects();}catch(e){}try{if($('screen-chapters')&&!$('screen-chapters').hidden&&state.selectedSubject)showChapters(state.selectedSubject);}catch(e){}}
+  }catch(e){}
+ }
+ async function loadHidden(){
+  if(!sb())return;
+  try{
+   const r=await sb().from('app_settings').select('value').eq('key','hidden_static_exams').maybeSingle();
+   if(!r.error){const v=r.data&&r.data.value;HID.items=Array.isArray(v&&v.items)?v.items:[];try{localStorage.setItem('drHiddenEx',JSON.stringify(HID.items));}catch(e){}}
+  }catch(e){}
+  applyHidden();
+ }
+ async function saveHidden(){
+  const r=await sb().from('app_settings').upsert({key:'hidden_static_exams',value:{items:HID.items},updated_at:new Date().toISOString()});
+  if(r.error){note2('Could not save: '+r.error.message,'error');return false;}
+  try{localStorage.setItem('drHiddenEx',JSON.stringify(HID.items));}catch(e){}
+  applyHidden();return true;
+ }
+ try{const c=JSON.parse(localStorage.getItem('drHiddenEx')||'null');if(Array.isArray(c))HID.items=c;}catch(e){}
+ setTimeout(()=>{applyHidden();loadHidden();},1200);setInterval(loadHidden,120000);
+ setInterval(applyHidden,4000);
+
+ function buildExamMgr(){
+  if($('screen-admin-exam-mgr'))return;
+  const sec=document.createElement('section');sec.id='screen-admin-exam-mgr';sec.hidden=true;
+  sec.innerHTML='<button class="back-btn" type="button">← Back</button><div class="admin-head"><div><span class="admin-badge">🗂️ EXAM MANAGER</span><h2>Manage MCQ Exams</h2><p>Hide, edit or delete any MCQ exam — built-in ones and the ones you added.</p></div></div>'
+   +'<div class="profile-card admin-card em-filters"><div class="em-row"><label>Level<select id="emLevel"><option>SSC</option><option selected>HSC</option><option>Admission</option></select></label><label>Subject<select id="emSubject"></select></label><label class="em-search">Search exam<input id="emFind" type="search" placeholder="Exam name…"></label></div></div><div id="emList"></div>';
+  const ref=$('screen-admin-slider')||$('screen-admin');ref.parentNode.insertBefore(sec,ref);
+  sec.querySelector('.back-btn').addEventListener('click',backDash);
+  $('emLevel').addEventListener('change',()=>{fillEmSubjects();drawEm();});$('emSubject').addEventListener('change',drawEm);$('emFind').addEventListener('input',drawEm);
+ }
+ function fillEmSubjects(){
+  const sel=$('emSubject'),cur=sel.value,list=window.subjectsForLevel?window.subjectsForLevel($('emLevel').value):[];
+  sel.innerHTML=list.map(s=>'<option value="'+esc(s.key)+'">'+esc(s.label)+'</option>').join('');
+  if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;
+ }
+ function drawEm(){
+  const box=$('emList');if(!box)return;box.innerHTML='';
+  const s=$('emSubject').value,q=($('emFind').value||'').trim().toLowerCase();
+  const chs=(examData[s]&&examData[s].chapters)||{};
+  const names=new Set(Object.keys(chs));
+  HID.items.filter(x=>x.s===s).forEach(x=>names.add(x.c));
+  if(!names.size){box.innerHTML='<div class="profile-card mat-admin-empty">No chapters in this subject.</div>';return;}
+  [...names].forEach(c=>{
+   const exams=Object.assign({},(chs[c]&&chs[c].exams)||{});
+   const hidden=HID.items.filter(x=>x.s===s&&x.c===c);
+   const rows=[];
+   Object.keys(exams).forEach(e=>rows.push({e,ex:exams[e],hidden:false,custom:!!exams[e]._dbId}));
+   hidden.forEach(x=>{const ex=HID.backup.get(hk(s,c,x.e));rows.push({e:x.e,ex:ex||{questions:[]},hidden:true,custom:false});});
+   const shown=rows.filter(r=>!q||r.e.toLowerCase().indexOf(q)>-1);
+   if(!shown.length)return;
+   const card=document.createElement('div');card.className='profile-card admin-card em-chapter';
+   card.innerHTML='<h3>'+esc(c)+'</h3>';
+   shown.forEach(r=>{
+    const row=document.createElement('div');row.className='em-row-item'+(r.hidden?' off':'');
+    row.innerHTML='<div class="em-info"><b>'+esc(r.e)+'</b><span>'+((r.ex.questions||[]).length)+' questions · '+(r.ex.examTime||'–')+' min</span><div class="em-tags"><em class="'+(r.custom?'add':'bi')+'">'+(r.custom?'Added by you':'Built-in')+'</em>'+(r.hidden?'<em class="hid">Hidden</em>':'')+'</div></div><div class="em-act"></div>';
+    const act=row.querySelector('.em-act');
+    const mk=(t,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.addEventListener('click',fn);act.appendChild(b);};
+    if(r.hidden){mk('↩ Restore',async()=>{HID.items=HID.items.filter(x=>!(x.s===s&&x.c===c&&x.e===r.e));if(await saveHidden()){note2('Exam is visible again','success');drawEm();}});}
+    else if(r.custom){
+     mk('✏️ Edit',()=>editCustom(r.ex._dbId));
+     mk('🗑 Delete',async()=>{const ok=await customConfirm('Delete exam "'+r.e+'"? Student results already saved are kept.',{okText:'Delete',cancelText:'Keep',icon:'🗑️'});if(!ok)return;const x=await sb().from('custom_mcq_exams').delete().eq('id',r.ex._dbId);if(x.error){note2('Could not delete: '+x.error.message,'error');return;}note2('Exam deleted','success');if(window.drMcqAdmin)await window.drMcqAdmin.reload();setTimeout(drawEm,400);},'danger');
+    }else{
+     mk('✏️ Edit',()=>editStatic(s,c,r.e,r.ex));
+     mk('🙈 Hide',async()=>{const ok=await customConfirm('Hide "'+r.e+'" from all students? You can restore it any time.',{okText:'Hide',cancelText:'Keep',icon:'🙈'});if(!ok)return;HID.items.push({s,c,e:r.e});if(await saveHidden()){note2('Exam hidden','success');drawEm();}},'danger');
+    }
+    card.appendChild(row);
+   });
+   box.appendChild(card);
+  });
+  if(!box.children.length)box.innerHTML='<div class="profile-card mat-admin-empty">No exam matches.</div>';
+ }
+ function openBuilder(){const b=$('adminGoMcqAdd');if(b)b.click();}
+ function editCustom(id){
+  openBuilder();
+  setTimeout(()=>{const btn=document.querySelector('#mqList .mat-admin-item[data-id="'+id+'"] button');if(btn)btn.click();else note2('Open "Exams added from the app" and press Edit there.','info');},650);
+ }
+ async function editStatic(s,c,e,ex){
+  const ok=await customConfirm('To edit a built-in exam, the original is hidden and an editable copy opens. Publish the copy to finish.',{okText:'Edit a copy',cancelText:'Cancel',icon:'✏️'});if(!ok)return;
+  HID.items.push({s,c,e});if(!(await saveHidden()))return;
+  openBuilder();
+  setTimeout(()=>{
+   try{
+    const fire=(el)=>el.dispatchEvent(new Event('change',{bubbles:true}));
+    let lv='HSC';try{lv=levelOf(s)||'HSC';}catch(x){}
+    $('mqLevel').value=lv;fire($('mqLevel'));$('mqSubject').value=s;fire($('mqSubject'));
+    if(![...$('mqChapter').options].some(o=>o.value===c)){const o=document.createElement('option');o.value=c;o.textContent=c;$('mqChapter').insertBefore(o,$('mqChapter').lastChild);}
+    $('mqChapter').value=c;fire($('mqChapter'));$('mqName').value=e;$('mqTime').value=ex.examTime||20;
+    $('mqPaste').value=JSON.stringify((ex.questions||[]).map(q=>({q:q.q,options:q.options,answer:q.answer})));$('mqParse').click();
+    note2('Edit the questions below, then press “Publish exam”.','info');
+   }catch(err){note2('Could not prepare the copy: '+err.message,'error');}
+  },700);
+ }
+ window.drExamMgr={open:function(){buildExamMgr();fillEmSubjects();drawEm();openPage('screen-admin-exam-mgr','Manage MCQ Exams');}};
  /* ================= boot ================= */
- function boot(){buildHome();onScroll();buildPalette();wrapStart();buildTasksPage();buildAdminDash();ensureNavBtns();enhanceDrawer();buildLiveAudience();}
+ function boot(){buildHome();onScroll();buildPalette();wrapStart();buildTasksPage();buildAdminDash();ensureNavBtns();enhanceDrawer();buildLiveAudience();drawerMore();buildExamMgr();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
