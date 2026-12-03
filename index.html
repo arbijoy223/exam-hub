@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11905,4 +11906,114 @@ body{overflow-x:hidden}
 })();
 
 </script>
+<style id="navbar-correction-v1">
+/* ===== Navbar correction: 1.5x control height, 2 equal rows, text-only labels, hamburger menu ===== */
+html:root:root body .topbar{--nav-h:54px;--nav-gap:8px}
+html:root:root body .topbar .topbar-inner{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:10px 12px!important;padding:8px 16px!important;min-height:0!important}
+html:root:root body .topbar .topbar-inner .brand{flex:0 0 auto!important;order:1!important;min-width:0}
+html:root:root body .topbar .topbar-inner .nav-break{display:none!important}
+
+/* search box: 1.5x taller */
+html:root:root body .topbar .topbar-inner .nav-search-wrap{order:2!important;flex:1 1 240px!important;min-width:0!important;max-width:none!important;width:auto!important;height:var(--nav-h)!important;min-height:var(--nav-h)!important;box-sizing:border-box!important;border-radius:16px!important;padding:0 14px!important}
+html:root:root body .topbar .topbar-inner .nav-search-wrap input{font-size:16px!important}
+
+/* account area = equal-size grid, always 2 rows (JS sets --nav-k = buttons per row) */
+html:root:root body .topbar .topbar-inner .account-area{order:3!important;display:grid!important;grid-template-columns:repeat(var(--nav-k,4),minmax(0,1fr))!important;grid-auto-flow:row!important;gap:var(--nav-gap)!important;flex:0 0 min(540px,50%)!important;width:auto!important;max-width:none!important;margin:0 0 0 auto!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;justify-content:stretch!important}
+html:root:root body .topbar .topbar-inner .account-area>*{box-sizing:border-box!important;width:auto!important;min-width:0!important;max-width:100%!important;height:var(--nav-h)!important;min-height:var(--nav-h)!important;margin:0!important;padding:0 8px!important;border-radius:16px!important;font-size:14px!important;font-weight:800!important;line-height:1.1!important;align-items:center!important;justify-content:center!important;gap:6px!important;white-space:nowrap!important;overflow:visible!important;flex:none!important}
+/* buttons that exist in the top bar (the rest stay hidden, as before) */
+html:root:root body .topbar .topbar-inner .account-area :is(#enableNotificationsBtn,#authActionBtn,#themeToggleBtn,#navAnnounceBtn,#profileBtn:not([hidden]),#navAssignBtn:not([hidden]),#navInboxBtn:not([hidden])){display:inline-flex!important}
+html:root:root body .topbar .topbar-inner .account-area :is(#navHomeBtn,#adminBtn,#navMessagesBtn,#navStudyBtn,#navLiveBtn){display:none!important}
+html:root:root body .topbar .topbar-inner .account-area #enableNotificationsBtn{order:1}
+html:root:root body .topbar .topbar-inner .account-area #authActionBtn{order:2}
+html:root:root body .topbar .topbar-inner .account-area #themeToggleBtn{order:3}
+html:root:root body .topbar .topbar-inner .account-area #navAssignBtn{order:4}
+html:root:root body .topbar .topbar-inner .account-area #navInboxBtn{order:5}
+html:root:root body .topbar .topbar-inner .account-area #navAnnounceBtn{order:6}
+html:root:root body .topbar .topbar-inner .account-area #profileBtn{order:7}
+html:root:root body .topbar .topbar-inner .account-area #menuTrigger{order:8}
+html:root:root body .topbar .topbar-inner .account-area :is(.an-tx,#navProfileName,#themeToggleLabel){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root:root body .topbar .topbar-inner .account-area #navInboxBtn .an-tx{display:inline-block}
+html:root:root body .topbar .topbar-inner .account-area #navInboxBtn.has-new .an-tx{animation:ibShake 2.4s ease-in-out infinite;transform-origin:50% 0}
+
+/* profile: same size as the others, but the name is a little bigger */
+html:root:root body .topbar .topbar-inner .account-area #profileBtn{padding:0 12px 0 6px!important;gap:9px!important;font-size:16px!important}
+html:root:root body .topbar .topbar-inner .account-area #profileBtn .nav-profile-avatar{width:40px!important;height:40px!important;min-width:40px!important;flex:none!important}
+html:root:root body .topbar .topbar-inner .account-area #profileBtn #navProfileName{display:inline!important;max-width:100%!important;font-size:16px!important;font-weight:900!important}
+
+/* menu button: back to the three horizontal lines */
+html:root:root body .topbar .topbar-inner .account-area #menuTrigger{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:5px!important;position:relative!important;padding:0!important;overflow:hidden!important;background:color-mix(in srgb,var(--dr-card,#fff) 88%,transparent)!important;border:1px solid var(--dr-line,#e2d4b4)!important;box-shadow:none!important}
+html:root:root body .topbar .topbar-inner .account-area #menuTrigger:before{display:none!important}
+html:root:root body .topbar .topbar-inner .account-area #menuTrigger:hover{transform:translateY(-1px) scale(1)!important}
+html:root:root body .topbar .topbar-inner .account-area #menuTrigger>span{position:static!important;display:block!important;width:26px!important;height:3px!important;margin:0!important;border-radius:3px!important;background:var(--dr-ink,#1a1830)!important;transform:none!important;opacity:1;transition:transform .35s ease,opacity .25s ease!important}
+html:root:root body .topbar .topbar-inner .account-area #menuTrigger>span:nth-child(3){width:16px!important;align-self:flex-start!important;margin-left:calc(50% - 13px)!important}
+html:root:root body .topbar .topbar-inner .account-area #menuTrigger:hover>span:nth-child(n){transform:none!important}
+html.drawer-open:root:root body .topbar .topbar-inner .account-area #menuTrigger>span:nth-child(1){width:26px!important;height:3px!important;margin:0!important;transform:translateY(8px) rotate(45deg)!important}
+html.drawer-open:root:root body .topbar .topbar-inner .account-area #menuTrigger>span:nth-child(2){opacity:0!important;transform:scaleX(.2)!important}
+html.drawer-open:root:root body .topbar .topbar-inner .account-area #menuTrigger>span:nth-child(3){width:26px!important;align-self:center!important;margin:0!important;transform:translateY(-8px) rotate(-45deg)!important}
+
+@media(max-width:900px){
+ html:root:root body .topbar{--nav-gap:6px}
+ html:root:root body .topbar .topbar-inner{gap:8px!important;padding:8px 12px!important}
+ html:root:root body .topbar .topbar-inner .brand{flex:1 1 100%!important}
+ html:root:root body .topbar .topbar-inner .nav-search-wrap{flex:1 1 100%!important}
+ html:root:root body .topbar .topbar-inner .account-area{flex:1 1 100%!important;width:100%!important;margin:0!important}
+}
+@media(max-width:700px){
+ html:root:root body .topbar{--nav-h:52px}
+ html:root:root body .topbar .topbar-inner .account-area>*{font-size:13px!important;padding:0 4px!important;border-radius:14px!important}
+ html:root:root body .topbar .topbar-inner .account-area #profileBtn{padding:0 8px 0 4px!important;gap:6px!important;font-size:15px!important}
+ html:root:root body .topbar .topbar-inner .account-area #profileBtn .nav-profile-avatar{width:36px!important;height:36px!important;min-width:36px!important}
+ html:root:root body .topbar .topbar-inner .account-area #profileBtn #navProfileName{font-size:15px!important}
+}
+@media(max-width:400px){
+ html:root:root body .topbar .topbar-inner .account-area>*{font-size:12px!important;gap:3px!important}
+ html:root:root body .topbar .topbar-inner .account-area #profileBtn #navProfileName{font-size:14px!important}
+}
+
+/* ===== Home slider: top performer names – transparent chips ===== */
+html:root:root body #homeHeroCarousel .hero-top-three .hero-top-user:not(#_t),
+html:root:root body #homeHeroCarousel .hero-top-row .hero-top-user:first-child:not(#_t),
+html:root:root body #homeHeroCarousel .hero-top-user.me:not(#_t){background:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:root:root body #homeHeroCarousel .hero-top-user:not(#_t) strong{text-shadow:0 2px 10px rgba(0,0,0,.75)!important}
+html:root:root body #homeHeroCarousel .hero-top-user:not(#_t) small{text-shadow:0 1px 6px rgba(0,0,0,.7)}
+</style>
+<script id="navbar-correction-v1-js">
+(function(){
+ var raf=0;
+ function area(){return document.querySelector('.topbar .account-area');}
+ function adopt(a){var m=document.getElementById('menuTrigger');if(a&&m&&m.parentNode!==a)a.appendChild(m);}
+ function fixInbox(){
+  var b=document.getElementById('navInboxBtn');if(!b)return;
+  var ic=b.querySelector('.an-ic');
+  if(ic){var s=document.createElement('span');s.className='an-tx';s.textContent='Notification';ic.parentNode.replaceChild(s,ic);}
+  else if(!b.querySelector('.an-tx')){var t=document.createElement('span');t.className='an-tx';t.textContent='Notification';b.insertBefore(t,b.firstChild);}
+  b.setAttribute('aria-label','Notification');b.title='Notification';
+ }
+ function layout(){
+  raf=0;var a=area();if(!a)return;
+  adopt(a);fixInbox();
+  var items=[].slice.call(a.children).filter(function(el){return getComputedStyle(el).display!=='none';});
+  var n=items.length;if(!n)return;
+  var k=Math.max(1,Math.ceil(n/2));
+  if(a.style.getPropertyValue('--nav-k')!==String(k))a.style.setProperty('--nav-k',k);
+  var extra=n>k?(2*k-n):0;
+  items.forEach(function(el){if(el.style.gridColumn)el.style.gridColumn='';});
+  if(extra>0){
+   var last=items.slice(k),target=last.filter(function(el){return el.id==='profileBtn';})[0]
+     ||last.filter(function(el){return el.id!=='menuTrigger';})[0]||last[last.length-1];
+   if(target)target.style.gridColumn='span '+(1+extra);
+  }
+ }
+ function schedule(){if(!raf)raf=requestAnimationFrame(layout);}
+ function start(){
+  var a=area();if(!a){setTimeout(start,200);return;}
+  layout();
+  new MutationObserver(schedule).observe(a,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
+  window.addEventListener('resize',schedule);window.addEventListener('load',schedule);
+  setTimeout(layout,600);setTimeout(layout,1800);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+
 </html>
