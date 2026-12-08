@@ -1,6 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script id="v51-net">
+/* v51: cut Supabase egress — cache identical reads, share in-flight requests, stay quiet in hidden tabs */
+(function(){
+ if(window.__v51net||!window.fetch)return;window.__v51net=1;
+ var RF=window.fetch.bind(window),C=new Map(),INF=new Map();
+ var TTL={announcements:60,announcement_reactions:30,announcement_comments:20,written_exams:120,written_submissions:30,hero_slides:300,custom_mcq_exams:120,custom_chapters:300,app_settings:120,tasks:45,task_completions:20,user_notifications:30,live_classes:15,live_blocks:5,exam_messages:8,messages:5,direct_messages:3,profiles:60,results:30};
+ var NOCACHE=/(^|_)(chat|typing|presence|timer|session)/;
+ function parse(u){var m=String(u).match(/^https?:\/\/[^\/]*supabase\.co\/rest\/v1\/([^?\/]+)(?:\/([^?]+))?/);return m?{t:m[1],r:m[2]||null}:null;}
+ function hdr(init,req,n){var h=(init&&init.headers)||(req&&req.headers);if(!h)return '';try{if(typeof h.get==='function')return h.get(n)||'';var k=Object.keys(h).find(function(x){return x.toLowerCase()===n;});return k?String(h[k]):'';}catch(e){return '';}}
+ function mk(e){return new Response(e.b,{status:e.s,statusText:e.st,headers:e.h});}
+ function ttlOf(p,method){
+  if(p.t==='rpc'){return /^(get_|top_|leaderboard)/.test(p.r||'')?(/top_perf|performers/.test(p.r)?120:45):0;}
+  if(method!=='GET'&&method!=='HEAD')return 0;
+  if(NOCACHE.test(p.t))return 0;
+  return TTL[p.t]||15;
+ }
+ window.fetch=function(input,init){
+  var url=typeof input==='string'?input:(input&&input.url)||'',p=parse(url);
+  if(!p)return RF(input,init);
+  var method=String((init&&init.method)||(input&&input.method)||'GET').toUpperCase();
+  var ttl=ttlOf(p,method);
+  if(!ttl){
+   if(method!=='GET'&&method!=='HEAD'&&method!=='OPTIONS'){
+    var tt=p.t;C.forEach(function(v,k){if(p.t==='rpc'||v.t===tt)C.delete(k);});
+   }
+   return RF(input,init);
+  }
+  var body=(init&&typeof init.body==='string')?init.body:'';
+  var key=method+' '+url+' '+body+' '+hdr(init,input,'authorization').slice(-24)+' '+hdr(init,input,'accept-profile')+hdr(init,input,'prefer');
+  var now=Date.now(),e=C.get(key);
+  if(e&&(now-e.at<ttl*1000||(document.hidden&&now-e.at<600000)))return Promise.resolve(mk(e));
+  if(INF.has(key))return INF.get(key).then(mk);
+  var pr=RF(input,init).then(function(res){
+   return res.clone().text().then(function(txt){
+    var hh={};try{res.headers.forEach(function(v,k){if(/^(content-type|content-range)$/i.test(k))hh[k]=v;});}catch(x){}
+    var ent={b:txt,s:res.status,st:res.statusText,h:hh,at:Date.now(),t:p.t};
+    if(res.status===200||res.status===206)C.set(key,ent);
+    if(C.size>150){var f=C.keys().next().value;C.delete(f);}
+    return ent;
+   });
+  });
+  INF.set(key,pr);
+  var done=function(){INF.delete(key);};pr.then(done,done);
+  return pr.then(mk);
+ };
+ /* a user pressing refresh / pull-to-refresh should always get fresh data */
+ window.addEventListener('beforeunload',function(){C.clear();});
+ window.__v51netStats=function(){return {cached:C.size};};
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
